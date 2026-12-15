@@ -562,50 +562,132 @@ function speakArabic(text, onDone, cancelPrevious = true) {
     return;
   }
 
+  whenVoicesReady(() => {
+    try {
+      if (cancelPrevious) window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      const voice = arabicVoice();
+      utter.lang = (voice && voice.lang) || 'ar-EG';
+      utter.rate = 0.88;
+      utter.pitch = 1.05;
+      utter.addEventListener('end', finish);
+      utter.addEventListener('error', finish);
+      if (voice) utter.voice = voice;
+      window.speechSynthesis.speak(utter);
+    } catch {
+      // fallback للمؤثرات الصوتية فقط
+      finish();
+    }
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Voices. The phone offers several English voices and several Arabic ones, and
+// they are not equally good: the first one in the list is often the robotic
+// system voice. These are the natural ones, best first.
+// ---------------------------------------------------------------------------
+const EN_VOICE_PREFERENCE = [
+  'Google US English', 'Google UK English Female', 'Samantha', 'Karen', 'Daniel',
+  'Microsoft Aria', 'Microsoft Zira', 'Microsoft Jenny', 'Microsoft Guy',
+  'Microsoft Sonia', 'Google UK English Male', 'Alex', 'Moira'
+];
+const AR_VOICE_PREFERENCE = [
+  'Google العربية', 'Maged', 'Tarik', 'Laila', 'Microsoft Hoda', 'Microsoft Naayf',
+  'Majed', 'Arabic'
+];
+
+let voicesReady = false;
+let voiceWaiters = [];
+
+function voicesList() {
+  if (!('speechSynthesis' in window)) return [];
   try {
-    if (cancelPrevious) window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = 'ar-EG';
-    utter.rate = 0.88;
-    utter.pitch = 1.12;
-    utter.addEventListener('end', finish);
-    utter.addEventListener('error', finish);
-
-    const voices = window.speechSynthesis.getVoices();
-    const arVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('ar'));
-    if (arVoice) utter.voice = arVoice;
-
-    window.speechSynthesis.speak(utter);
+    return window.speechSynthesis.getVoices() || [];
   } catch {
-    // fallback للمؤثرات الصوتية فقط
-    finish();
+    return [];
   }
+}
+
+// The list arrives asynchronously on most phones, so the very first tap has to
+// wait for it instead of speaking with whatever the system default is.
+function whenVoicesReady(cb) {
+  if (voicesReady || voicesList().length > 0) {
+    voicesReady = true;
+    cb();
+    return;
+  }
+  voiceWaiters.push(cb);
+  if (voiceWaiters.length > 1) return;
+
+  const release = () => {
+    if (voicesReady) return;
+    voicesReady = true;
+    const waiting = voiceWaiters.slice();
+    voiceWaiters = [];
+    waiting.forEach((fn) => fn());
+  };
+
+  try {
+    window.speechSynthesis.addEventListener('voiceschanged', release);
+  } catch {
+    // older engines only have onvoiceschanged
+    window.speechSynthesis.onvoiceschanged = release;
+  }
+  // do not make the child wait long if the engine never announces its voices
+  setTimeout(release, 900);
+}
+
+function pickVoice(prefix, preference) {
+  const voices = voicesList();
+  const ofLanguage = voices.filter((v) => v && v.lang && v.lang.toLowerCase().indexOf(prefix) === 0);
+  if (ofLanguage.length === 0) return null;
+
+  for (let i = 0; i < preference.length; i++) {
+    const wanted = preference[i].toLowerCase();
+    const hit = ofLanguage.find((v) => v.name && v.name.toLowerCase().indexOf(wanted) !== -1);
+    if (hit) return hit;
+  }
+  // nothing from the list: prefer a local natural voice over a network one only
+  // if it is the only English/Arabic option we have
+  return ofLanguage[0];
+}
+
+function englishVoice() {
+  return pickVoice('en', EN_VOICE_PREFERENCE);
+}
+
+function arabicVoice() {
+  return pickVoice('ar', AR_VOICE_PREFERENCE);
 }
 
 // English speech for the phonics game (the Arabic voice would read "cat" as "كات").
 function speakEnglish(text, rate = 0.8, cancelPrevious = true) {
   if (!soundEnabled || !('speechSynthesis' in window)) return;
-  try {
-    if (cancelPrevious) window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = 'en-US';
-    utter.rate = rate;
-    utter.pitch = 1.05;
-    const voices = window.speechSynthesis.getVoices();
-    const enVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('en'));
-    if (enVoice) utter.voice = enVoice;
-    window.speechSynthesis.speak(utter);
-  } catch {
-    // الصوت مش متاح
-  }
+  whenVoicesReady(() => {
+    try {
+      if (cancelPrevious) window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      const voice = englishVoice();
+      utter.lang = (voice && voice.lang) || 'en-US';
+      utter.rate = rate;
+      utter.pitch = 1;
+      if (voice) utter.voice = voice;
+      window.speechSynthesis.speak(utter);
+    } catch {
+      // الصوت مش متاح
+    }
+  });
 }
 
 // A single letter read as its sound, not its name (t as "tuh", not "tee").
+// How each letter sound is spelled for the voice. Consonants carry a short
+// vowel the way a teacher says them ("fuh", "muh"), because a bare "ff" or "mm"
+// gets read as a letter name or swallowed by the speech engine.
 const PHONEMES = {
-  a: 'ah', b: 'buh', c: 'kuh', d: 'duh', e: 'eh', f: 'ff', g: 'guh', h: 'huh',
-  i: 'ih', j: 'juh', k: 'kuh', l: 'll', m: 'mm', n: 'nn', o: 'oh', p: 'puh',
-  q: 'kwuh', r: 'rr', s: 'sss', t: 'tuh', u: 'uh', v: 'vv', w: 'wuh', x: 'ks',
-  y: 'yuh', z: 'zz'
+  a: 'ah', b: 'buh', c: 'kuh', d: 'duh', e: 'eh', f: 'fuh', g: 'guh', h: 'huh',
+  i: 'ih', j: 'juh', k: 'kuh', l: 'luh', m: 'muh', n: 'nuh', o: 'oh', p: 'puh',
+  q: 'kwuh', r: 'ruh', s: 'sss', t: 'tuh', u: 'uh', v: 'vuh', w: 'wuh', x: 'ks',
+  y: 'yuh', z: 'zuh'
 };
 
 const EN_LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
@@ -629,6 +711,17 @@ function isWordGame(category) {
 // sounds and the child taps the letters back.
 function isSpelling(category) {
   return category === 'spellingEn' || category === 'spellingAr';
+}
+
+// English games must never be read by the Arabic voice, and the other way
+// round: that is what made the English words sound wrong.
+function isEnglishCategory(category) {
+  return category === 'phonics' || category === 'spellingEn' || category === 'enWords' || category === 'letterDictationEn';
+}
+
+function speakForCategory(text, category, onDone) {
+  if (isEnglishCategory(category)) speakEnglish(text, 0.85, true);
+  else speakArabic(text, onDone, true);
 }
 
 function isArabicCategory(category) {
@@ -728,8 +821,8 @@ function runQuizRound(category) {
   const listenBtn = document.getElementById('quizListen');
   if (listenBtn) {
     listenBtn.addEventListener('click', () => {
-      if (q.speakSound) speakQuizSound(q.say);
-      else speakArabic(q.say);
+      if (q.speakSound) speakQuizSound(q.say, category);
+      else speakForCategory(q.say, category);
     });
   }
 
@@ -765,13 +858,14 @@ function runQuizRound(category) {
 
   currentTarget = { id: q.sequence ? q.sequence[q.sequence.length - 1] : q.answer };
 
-  if (q.speakSound) speakQuizSound(q.say);
-  else speakArabic(q.say);
+  if (q.speakSound) speakQuizSound(q.say, category);
+  else speakForCategory(q.say, category);
 }
 
-function speakQuizSound(text) {
+function speakQuizSound(text, category) {
   if (!soundEnabled || !('speechSynthesis' in window)) return;
-  if (/^[a-z]$/i.test(text)) speakEnglish(PHONEMES[text.toLowerCase()] || text, 0.7, true);
+  const english = isEnglishCategory(category) || /^[a-z]$/i.test(text);
+  if (english) speakEnglish(PHONEMES[String(text).toLowerCase()] || text, 0.7, true);
   else speakArabic(text, null, true);
 }
 
@@ -1242,10 +1336,20 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-// Preload speech voices
+// Warm the voice list at start-up so the first tap already knows which English
+// and Arabic voices are available.
 if ('speechSynthesis' in window) {
   window.speechSynthesis.getVoices();
-  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+  const refresh = () => {
+    voicesReady = voicesList().length > 0;
+    window.speechSynthesis.getVoices();
+  };
+  try {
+    window.speechSynthesis.addEventListener('voiceschanged', refresh);
+  } catch {
+    window.speechSynthesis.onvoiceschanged = refresh;
+  }
+  refresh();
 }
 
 updateStarsUI();
