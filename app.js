@@ -1,3 +1,307 @@
+// ---------------------------------------------------------------------------
+// His own word lists, and the new exercise types built on them
+// ---------------------------------------------------------------------------
+const EN_WORDS = [
+  ['cap', 'cap', '🧢'], ['cat', 'cat', '🐱'], ['lion', 'lion', '🦁'], ['dog', 'dog', '🐶'],
+  ['orange', 'orange', '🍊'], ['net', 'net', '🥅'], ['pen', 'pen', '🖊️'], ['sun', 'sun', '☀️'],
+  ['toy', 'toy', '🧸'], ['tree', 'tree', '🌳'], ['apple', 'apple', '🍎'], ['arm', 'arm', '💪'],
+  ['axe', 'axe', '🪓'], ['mom', 'mom', '👩'], ['ink', 'ink', '🖋️'], ['run', 'run', '🏃'],
+  ['egg', 'egg', '🥚'], ['saw', 'saw', '🪚'], ['bus', 'bus', '🚌'], ['ball', 'ball', '⚽'],
+  ['up', 'up', '⬆️']
+].map(([id, word, emoji]) => ({ id, word, emoji, say: word }));
+
+const AR_WORDS = [
+  ['ab', 'أَب', 'أَب', '👨'], ['om', 'أُمّ', 'أُمّ', '👩'], ['hob', 'حُبّ', 'حُبّ', '❤️'],
+  ['khass', 'خَسّ', 'خَسّ', '🥬'], ['sahab', 'سَحَب', 'سَحَب', '☁️'], ['lahm', 'لَحْم', 'لَحْم', '🍖'],
+  ['jamal', 'جَمَل', 'جَمَل', '🐪'], ['taj', 'تَاج', 'تَاج', '👑'], ['kas', 'كَأْس', 'كَأْس', '🏆'],
+  ['dobb', 'دُبّ', 'دُبّ', '🐻'], ['raml', 'رَمْل', 'رَمْل', '🏖️'], ['naml', 'نَمْل', 'نَمْل', '🐜'],
+  ['qalam', 'قَلَم', 'قَلَم', '✏️'], ['yad', 'يَد', 'يَد', '✋'], ['bonn', 'بُنّ', 'بُنّ', '☕'],
+  ['jesr', 'جِسْر', 'جِسْر', '🌉'], ['raff', 'رَفّ', 'رَفّ', '🗄️'], ['ward', 'وَرَد', 'وَرَد', '🌹']
+].map(([id, display, say, emoji]) => ({ id, display, say, emoji }));
+
+const TENS = [
+  [10, 'عَشَرَة'], [20, 'عِشْرِين'], [30, 'تَلَاتِين'], [40, 'أَرْبَعِين'], [50, 'خَمْسِين'],
+  [60, 'سِتِّين'], [70, 'سَبْعِين'], [80, 'تَمَانِين'], [90, 'تِسْعِين']
+];
+
+// Every card below is several exercises, not one screen: each round picks a
+// different variant.
+const QUIZZES = {
+  letterDictationAr: { title: 'إملاء الحروف ✍️', make: () => quizLetter('ar') },
+  letterDictationEn: { title: 'Letter dictation 🔤', make: () => quizLetter('en') },
+  oddEven: { title: 'فردي وزوجي 🔢', make: quizOddEven },
+  tens: { title: 'العشرات 🔟', make: quizTens },
+  compare: { title: 'أكبر وأصغر ⚖️', make: quizCompare },
+  order: { title: 'الترتيب التصاعدي ⬆️', make: quizOrder },
+  enWords: { title: 'English words 📚', make: quizEnWord },
+  arWords: { title: 'كلمات عربية 📚', make: quizArWord },
+  arPositions: { title: 'مكان الحرف 📍', make: quizArPosition }
+};
+
+function isQuiz(category) {
+  return Object.prototype.hasOwnProperty.call(QUIZZES, category);
+}
+
+function pickOne(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function othersThan(pool, exclude, count) {
+  return shuffle(pool.filter((x) => !exclude.includes(x))).slice(0, count);
+}
+
+function arNum(n) {
+  return toArabicDigits(n);
+}
+
+// --- letter dictation: hear one letter's sound, tap that letter ------------
+function quizLetter(lang) {
+  const arabic = lang === 'ar';
+  const alphabet = arabic ? AR_LETTERS : EN_LETTERS;
+  const target = pickOne(alphabet);
+  const shown = arabic ? target + FATHA : target;
+  const extras = othersThan(alphabet, [target], 5).map((ch) => (arabic ? ch + FATHA : ch));
+  const bank = shuffle([shown, ...extras]);
+
+  return {
+    text: `اسمع الحرف واختار صح يا ${CHILD_NAME}`,
+    answer: shown,
+    say: shown,
+    speakSound: true,
+    prompt: '<div class="quiz-big">🔊</div>',
+    choices: bank.map((ch) => ({ id: ch, html: `<span class="letter-tile-text">${ch}</span>` }))
+  };
+}
+
+// --- odd and even ---------------------------------------------------------
+function quizOddEven() {
+  const variant = Math.floor(Math.random() * 3);
+  if (variant === 2) {
+    const n = 1 + Math.floor(Math.random() * 9);
+    const odd = n % 2 === 1;
+    return {
+      text: `الرقم ${arNum(n)} فردي ولا زوجي؟`,
+      answer: odd ? 'odd' : 'even',
+      say: `الرَّقْم ${arNum(n)} فَرْدِي وَلَا زَوْجِي؟`,
+      prompt: `<div class="quiz-big">${arNum(n)}</div>`,
+      choices: [
+        { id: 'odd', html: '<span class="quiz-choice-text">فردي</span>' },
+        { id: 'even', html: '<span class="quiz-choice-text">زوجي</span>' }
+      ]
+    };
+  }
+
+  const wantOdd = variant === 0;
+  const odds = [1, 3, 5, 7, 9];
+  const evens = [2, 4, 6, 8];
+  const target = pickOne(wantOdd ? odds : evens);
+  const fillers = othersThan(wantOdd ? evens : odds, [], 2);
+  const nums = shuffle([target, ...fillers]);
+
+  return {
+    text: wantOdd ? `فين الرقم الفردي يا ${CHILD_NAME}؟` : `فين الرقم الزوجي يا ${CHILD_NAME}؟`,
+    answer: String(target),
+    say: wantOdd ? `فِين الرَّقْم الفَرْدِي يَا ${CHILD_SAY}؟` : `فِين الرَّقْم الزَّوْجِي يَا ${CHILD_SAY}؟`,
+    prompt: `<div class="quiz-big">${wantOdd ? 'فردي' : 'زوجي'}</div>`,
+    choices: nums.map((n) => ({ id: String(n), html: `<span class="quiz-choice-text">${arNum(n)}</span>` }))
+  };
+}
+
+// --- the tens -------------------------------------------------------------
+function quizTens() {
+  const variant = Math.floor(Math.random() * 3);
+  const idx = 1 + Math.floor(Math.random() * (TENS.length - 1));
+  const n = TENS[idx][0];
+  const word = TENS[idx][1];
+
+  if (variant === 0) {
+    const distract = othersThan(TENS.map((t) => t[0]), [n], 2);
+    return {
+      text: `فين ${word}؟`,
+      answer: String(n),
+      say: `فِين ${word}؟`,
+      prompt: '<div class="quiz-big">🔊</div>',
+      choices: shuffle([n, ...distract]).map((v) => ({ id: String(v), html: `<span class="quiz-choice-text">${arNum(v)}</span>` }))
+    };
+  }
+
+  if (variant === 1) {
+    const tensCount = n / 10;
+    const opts = othersThan([1, 2, 3, 4, 5, 6, 7, 8, 9], [tensCount], 2);
+    return {
+      text: `${arNum(n)} فيها كام عشرة؟`,
+      answer: String(tensCount),
+      say: `${arNum(n)} فِيهَا كَام عَشَرَة؟`,
+      prompt: `<div class="quiz-big">${arNum(n)}</div>`,
+      choices: shuffle([tensCount, ...opts]).map((v) => ({ id: String(v), html: `<span class="quiz-choice-text">${arNum(v)}</span>` }))
+    };
+  }
+
+  const next = TENS[idx][0];
+  const opts = othersThan(TENS.map((t) => t[0]), [next], 2);
+  return {
+    text: 'كمّل العد بالعشرات',
+    answer: String(next),
+    say: `${TENS[idx - 1][1]}، ${TENS[idx][1]}، كَمِّل العَدّ`,
+    prompt: `<div class="quiz-big quiz-row"><span>${arNum(TENS[idx - 1][0])}</span><span>${arNum(next)}</span><span class="quiz-missing">؟</span></div>`,
+    choices: shuffle([next, ...opts]).map((v) => ({ id: String(v), html: `<span class="quiz-choice-text">${arNum(v)}</span>` }))
+  };
+}
+
+// --- greater and smaller --------------------------------------------------
+function quizCompare() {
+  const wantBigger = Math.random() < 0.5;
+  const nums = [];
+  while (nums.length < 3) {
+    const n = 1 + Math.floor(Math.random() * 20);
+    if (!nums.includes(n)) nums.push(n);
+  }
+  const answer = wantBigger ? Math.max.apply(null, nums) : Math.min.apply(null, nums);
+  return {
+    text: wantBigger ? `فين الرقم الأكبر يا ${CHILD_NAME}؟` : `فين الرقم الأصغر يا ${CHILD_NAME}؟`,
+    answer: String(answer),
+    say: wantBigger ? `فِين الرَّقْم الأَكْبَر يَا ${CHILD_SAY}؟` : `فِين الرَّقْم الأَصْغَر يَا ${CHILD_SAY}؟`,
+    prompt: `<div class="quiz-big">${wantBigger ? 'الأكبر' : 'الأصغر'}</div>`,
+    choices: shuffle(nums).map((n) => ({ id: String(n), html: `<span class="quiz-choice-text">${arNum(n)}</span>` }))
+  };
+}
+
+// --- ascending order: tap the numbers from smallest to largest ------------
+function quizOrder() {
+  const nums = [];
+  while (nums.length < 3) {
+    const n = 1 + Math.floor(Math.random() * 15);
+    if (!nums.includes(n)) nums.push(n);
+  }
+  return {
+    text: `دوس على الأرقام من الأصغر للأكبر يا ${CHILD_NAME}`,
+    sequence: nums.slice().sort((a, b) => a - b).map(String),
+    say: 'دُوس عَلَى الأَرْقَام مِن الأَصْغَر لِلأَكْبَر',
+    prompt: '<div class="quiz-big">1 2 3</div>',
+    choices: shuffle(nums).map((n) => ({ id: String(n), html: `<span class="quiz-choice-text">${arNum(n)}</span>` }))
+  };
+}
+
+// --- his English words ----------------------------------------------------
+function quizEnWord() {
+  const variant = Math.floor(Math.random() * 3);
+  const target = pickOne(EN_WORDS);
+
+  if (variant === 0) {
+    const distract = othersThan(EN_WORDS, [target], 2);
+    return {
+      text: `اسمع الكلمة واختار صح يا ${CHILD_NAME}`,
+      answer: target.id,
+      say: target.say,
+      prompt: `<div class="quiz-big">${target.emoji}</div>`,
+      listen: target.say,
+      choices: shuffle([target, ...distract]).map((w) => ({ id: w.id, html: `<span class="joined-word" dir="ltr">${w.word}</span>` }))
+    };
+  }
+
+  if (variant === 1) {
+    const distract = othersThan(EN_WORDS, [target], 2);
+    return {
+      text: 'اختار الصورة الصح',
+      answer: target.id,
+      say: target.say,
+      prompt: `<div class="quiz-big joined-word" dir="ltr">${target.word}</div>`,
+      choices: shuffle([target, ...distract]).map((w) => ({ id: w.id, html: `<span class="quiz-choice-emoji">${w.emoji}</span>` }))
+    };
+  }
+
+  const first = target.word[0];
+  const opts = othersThan(EN_LETTERS, [first], 2);
+  return {
+    text: `الكلمة ${target.word} تبدأ بأنهي حرف؟`,
+    answer: first,
+    say: target.say,
+    prompt: `<div class="quiz-big"><span class="quiz-choice-emoji">${target.emoji}</span></div>`,
+    choices: shuffle([first, ...opts]).map((ch) => ({ id: ch, html: `<span class="letter-tile-text">${ch}</span>` }))
+  };
+}
+
+// --- his Arabic words -----------------------------------------------------
+function quizArWord() {
+  const variant = Math.floor(Math.random() * 3);
+  const target = pickOne(AR_WORDS);
+
+  if (variant === 0) {
+    const distract = othersThan(AR_WORDS, [target], 2);
+    return {
+      text: `اسمع الكلمة واختار صح يا ${CHILD_NAME}`,
+      answer: target.id,
+      say: target.say,
+      prompt: `<div class="quiz-big">${target.emoji}</div>`,
+      listen: target.say,
+      choices: shuffle([target, ...distract]).map((w) => ({ id: w.id, html: `<span class="joined-word">${w.display}</span>` }))
+    };
+  }
+
+  if (variant === 1) {
+    const distract = othersThan(AR_WORDS, [target], 2);
+    return {
+      text: 'اختار الصورة الصح',
+      answer: target.id,
+      say: target.say,
+      prompt: `<div class="quiz-big joined-word">${target.display}</div>`,
+      choices: shuffle([target, ...distract]).map((w) => ({ id: w.id, html: `<span class="quiz-choice-emoji">${w.emoji}</span>` }))
+    };
+  }
+
+  const bare = target.display.replace(/[\u064B-\u0652]/g, '');
+  const first = bare[0];
+  const opts = othersThan(AR_LETTERS, [first], 2);
+  return {
+    text: `الكلمة ${target.display} تبدأ بأنهي حرف؟`,
+    answer: first + FATHA,
+    say: target.say,
+    prompt: `<div class="quiz-big"><span class="quiz-choice-emoji">${target.emoji}</span></div>`,
+    choices: shuffle([first, ...opts]).map((ch) => ({ id: ch + FATHA, html: `<span class="letter-tile-text">${ch + FATHA}</span>` }))
+  };
+}
+
+// --- where the letter sits in the word: first, middle or last -------------
+function quizArPosition() {
+  const pool = AR_WORDS.map((w) => w.display).concat(DATA.arabicWords.items.map((w) => w.display))
+    .map((w) => ({ display: w, bare: w.replace(/[\u064B-\u0652]/g, '') }))
+    .filter((w) => w.bare.length >= 3);
+  const word = pickOne(pool);
+  const idx = Math.floor(Math.random() * word.bare.length);
+  const letter = word.bare[idx];
+  const position = idx === 0 ? 'first' : (idx === word.bare.length - 1 ? 'last' : 'middle');
+  const POS_AR = { first: 'أَوَّل', middle: 'وَسَط', last: 'آخِر' };
+  // speak the letter's name (لَام), never the bare glyph, or the voice reads it wrong
+  const nameItem = DATA.letters.items.find((i) => i.display === letter);
+  const letterSay = nameItem ? nameItem.name : letter;
+
+  if (Math.random() < 0.5) {
+    return {
+      text: `حرف ${letter} في كلمة ${word.display}: فين؟`,
+      answer: position,
+      say: `حَرْف ${letterSay} فِي كَلِمَة ${word.display}، فِين؟`,
+      prompt: `<div class="quiz-big joined-word">${word.display}</div>`,
+      choices: shuffle(['first', 'middle', 'last']).map((k) => ({ id: k, html: `<span class="quiz-choice-text">${POS_AR[k]}</span>` }))
+    };
+  }
+
+  const others = shuffle(pool.filter((w) => w.bare !== word.bare)).slice(0, 2);
+  const clash = others.some((w) => {
+    const at = w.bare.indexOf(letter);
+    if (at < 0) return false;
+    return position === 'first' ? at === 0 : (position === 'last' ? at === w.bare.length - 1 : at > 0 && at < w.bare.length - 1);
+  });
+  if (clash) return quizArPosition();
+
+  return {
+    text: `فين الكلمة اللي فيها حرف ${letter} في ${POS_AR[position]} الكلمة؟`,
+    answer: word.display,
+    say: `فِين الكَلِمَة اللِّي فِيهَا حَرْف ${letterSay} فِي ${POS_AR[position]} الكَلِمَة؟`,
+    prompt: `<div class="quiz-big joined-word">${letter}</div>`,
+    choices: shuffle([word].concat(others)).map((w) => ({ id: w.display, html: `<span class="joined-word">${w.display}</span>` }))
+  };
+}
+
 const CHILD_NAME = 'حمزة';
 const CHILD_SAY = 'حَمْزَة';
 
@@ -175,6 +479,7 @@ let currentTarget = null;
 let lastTargetId = null;
 let roundNumber = 0;
 let advanceToken = 0;
+let orderState = { picked: [], answer: null, category: null };
 let locked = false;
 let audioCtx = null;
 let deferredInstallPrompt = null;
@@ -404,12 +709,125 @@ function renderChoiceContent(category, item) {
   return '';
 }
 
+// A quiz round: one question, a prompt and choice cards. Each card is a
+// different exercise on its category, picked at random every round.
+function runQuizRound(category) {
+  const quiz = QUIZZES[category];
+  const q = quiz.make();
+
+  categoryBadgeEl.textContent = quiz.title;
+  roundProgressEl.textContent = `سؤال ${toArabicDigits(roundNumber)}`;
+  questionTextEl.textContent = q.text;
+  speakBtn.classList.remove('hidden');
+  choicesGridEl.classList.remove('word-game', 'letter-bank');
+  blendStripEl.classList.remove('hidden');
+  blendStripEl.innerHTML = q.prompt + (q.listen
+    ? '<button type="button" class="listen-btn" id="quizListen"><span aria-hidden="true">🔊</span> اسمع تاني</button>'
+    : '');
+
+  const listenBtn = document.getElementById('quizListen');
+  if (listenBtn) {
+    listenBtn.addEventListener('click', () => {
+      if (q.speakSound) speakQuizSound(q.say);
+      else speakArabic(q.say);
+    });
+  }
+
+  choicesGridEl.innerHTML = '';
+  choicesGridEl.classList.toggle('letter-bank', q.choices.every((c) => /letter-tile-text/.test(c.html)));
+
+  if (q.sequence) {
+    orderState = { picked: [], answer: q.sequence, category };
+    const slots = document.createElement('div');
+    slots.className = 'spell-slots';
+    slots.id = 'orderSlots';
+    slots.setAttribute('dir', 'rtl');
+    q.sequence.forEach(() => {
+      const slot = document.createElement('span');
+      slot.className = 'spell-slot';
+      slots.appendChild(slot);
+    });
+    blendStripEl.appendChild(slots);
+  }
+
+  q.choices.forEach((choice) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'choice-card';
+    btn.setAttribute('aria-label', String(choice.id));
+    btn.innerHTML = choice.html;
+    btn.addEventListener('click', () => {
+      if (q.sequence) tapOrder(choice);
+      else handleChoice(btn, { id: choice.id });
+    });
+    choicesGridEl.appendChild(btn);
+  });
+
+  currentTarget = { id: q.sequence ? q.sequence[q.sequence.length - 1] : q.answer };
+
+  if (q.speakSound) speakQuizSound(q.say);
+  else speakArabic(q.say);
+}
+
+function speakQuizSound(text) {
+  if (!soundEnabled || !('speechSynthesis' in window)) return;
+  if (/^[a-z]$/i.test(text)) speakEnglish(PHONEMES[text.toLowerCase()] || text, 0.7, true);
+  else speakArabic(text, null, true);
+}
+
+// Ascending order: smallest first. Each tap fills the next slot.
+function tapOrder(choice) {
+  if (!orderState.answer) return;
+  if (orderState.picked.length >= orderState.answer.length) return;
+  const expected = orderState.answer[orderState.picked.length];
+  const slots = document.getElementById('orderSlots');
+
+  orderState.picked.push(choice.id);
+  if (slots) {
+    const slot = slots.children[orderState.picked.length - 1];
+    if (slot) {
+      slot.textContent = arNum(Number(choice.id));
+      slot.classList.add('filled');
+    }
+  }
+
+  if (choice.id !== expected) {
+    playTryAgainSound();
+    if (slots) slots.classList.add('wrong');
+    feedbackBannerEl.textContent = `حاول تاني يا ${CHILD_NAME}! 💪`;
+    feedbackBannerEl.className = 'feedback-banner feedback-try';
+    speakArabic('حَاوِل تَانِي يَا حَمْزَة');
+    setTimeout(() => {
+      orderState.picked = [];
+      if (slots) {
+        slots.classList.remove('wrong');
+        [].slice.call(slots.children).forEach((sl) => {
+          sl.textContent = '';
+          sl.classList.remove('filled');
+        });
+      }
+    }, 1100);
+    return;
+  }
+
+  if (orderState.picked.length === orderState.answer.length) {
+    if (slots) slots.classList.add('correct');
+    handleChoice(slots, { id: orderState.answer[orderState.answer.length - 1] });
+  }
+}
+
 function nextQuestion() {
   locked = false;
   roundNumber++;
   advanceToken++;
+  orderState = { picked: [], answer: null, category: null };
   feedbackBannerEl.textContent = '';
   feedbackBannerEl.className = 'feedback-banner';
+
+  if (isQuiz(currentCategory)) {
+    runQuizRound(currentCategory);
+    return;
+  }
 
   const catData = DATA[currentCategory];
   const pool = catData.items.filter((i) => i.id !== lastTargetId);
@@ -642,6 +1060,12 @@ function revealWord(item, category) {
 
   const wordCol = document.createElement('div');
   wordCol.className = 'reveal-word-col';
+  if (arabic) {
+    const joined = document.createElement('span');
+    joined.className = 'joined-word joined-word-main';
+    joined.textContent = wordText(item, category);
+    wordCol.appendChild(joined);
+  }
   wordCol.appendChild(buildWordStrip(item, category));
 
   const label = document.createElement('span');
