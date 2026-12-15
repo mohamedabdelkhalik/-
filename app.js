@@ -158,6 +158,9 @@ const DATA = {
   }
 };
 
+DATA.spellingEn = { title: 'Spelling 🔡', items: DATA.phonics.items };
+DATA.spellingAr = { title: 'إملاء ✍️', items: DATA.arabicWords.items };
+
 const PRAISES = [
   { text: `برافو يا ${CHILD_NAME}! ⭐`, say: 'بْرَافُو يَا حَمْزَة' },
   { text: 'شاطر يا بطل! 🎉', say: 'شَاطِر يَا بَطَل' },
@@ -300,6 +303,10 @@ const PHONEMES = {
   y: 'yuh', z: 'zz'
 };
 
+const EN_LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
+const AR_LETTERS = ['أ','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي'];
+const FATHA = '\u064E';
+
 function shuffle(arr) {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -313,6 +320,24 @@ function isWordGame(category) {
   return category === 'phonics' || category === 'arabicWords';
 }
 
+// The spelling games use the same words the other way round: the voice says the
+// sounds and the child taps the letters back.
+function isSpelling(category) {
+  return category === 'spellingEn' || category === 'spellingAr';
+}
+
+function isArabicCategory(category) {
+  return category === 'arabicWords' || category === 'spellingAr';
+}
+
+function wordParts(item, category) {
+  return isArabicCategory(category) ? item.letters : item.word.split('');
+}
+
+function wordText(item, category) {
+  return isArabicCategory(category) ? item.display : item.word;
+}
+
 function buildQuestionText(category, item) {
   if (category === 'colors') return `فين ${item.speak} يا ${CHILD_NAME}؟`;
   if (category === 'animals') return `فين ${item.name} يا ${CHILD_NAME}؟`;
@@ -320,6 +345,7 @@ function buildQuestionText(category, item) {
   if (category === 'letters') return `فين حرف ${item.name}، ${item.word} يا ${CHILD_NAME}؟`;
   if (category === 'phonics') return `اسمع الكلمة واختار الكلمة الصح يا ${CHILD_NAME}`;
   if (category === 'arabicWords') return `اسمع الكلمة واختار الكلمة الصح يا ${CHILD_NAME}`;
+  if (isSpelling(category)) return `اسمع الحروف واكتب الكلمة يا ${CHILD_NAME}`;
   return `اختار الصح يا ${CHILD_NAME}!`;
 }
 
@@ -402,9 +428,12 @@ function nextQuestion() {
 
   const qText = buildQuestionText(currentCategory, target);
   questionTextEl.textContent = qText;
-  speakBtn.classList.toggle('hidden', isWordGame(currentCategory));
+  speakBtn.classList.toggle('hidden', isWordGame(currentCategory) || isSpelling(currentCategory));
 
-  if (isWordGame(currentCategory)) {
+  if (isSpelling(currentCategory)) {
+    renderSpellRound(target, currentCategory);
+    blendStripEl.classList.remove('hidden');
+  } else if (isWordGame(currentCategory)) {
     renderWordPrompt(target);
     blendStripEl.classList.remove('hidden');
   } else {
@@ -413,7 +442,15 @@ function nextQuestion() {
   }
 
   choicesGridEl.classList.toggle('word-game', isWordGame(currentCategory));
+  choicesGridEl.classList.toggle('letter-bank', isSpelling(currentCategory));
   choicesGridEl.innerHTML = '';
+
+  if (isSpelling(currentCategory)) {
+    renderLetterBank(target, currentCategory);
+    replaySounds(target, currentCategory);
+    return;
+  }
+
   choices.forEach((item) => {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -424,14 +461,114 @@ function nextQuestion() {
     choicesGridEl.appendChild(btn);
   });
 
-  // The phonics round stays silent on purpose: the child taps the letters and
-  // the blending arrow himself, which is the exercise.
   if (isWordGame(currentCategory)) {
     // letter by letter, then the whole word, the way his book does it
     soundOutWord(target, currentCategory);
   } else {
     speakArabic(buildSpeechText(currentCategory, target));
   }
+}
+
+let spellState = { letters: [], target: null, category: null };
+
+// Spelling: a drawing as the clue, empty slots to fill, and big letter buttons.
+// A four-year-old taps letters, never the phone keyboard.
+function renderSpellRound(item, category) {
+  const arabic = isArabicCategory(category);
+  const parts = wordParts(item, category);
+  spellState = { letters: [], target: item, category };
+
+  renderWordPrompt(item);
+
+  const slots = document.createElement('div');
+  slots.className = 'spell-slots';
+  slots.id = 'spellSlots';
+  slots.setAttribute('dir', arabic ? 'rtl' : 'ltr');
+  parts.forEach(() => {
+    const slot = document.createElement('span');
+    slot.className = 'spell-slot';
+    slots.appendChild(slot);
+  });
+
+  const clearBtn = document.createElement('button');
+  clearBtn.type = 'button';
+  clearBtn.className = 'spell-clear';
+  clearBtn.textContent = '↺';
+  clearBtn.setAttribute('aria-label', 'امسح');
+  clearBtn.addEventListener('click', () => {
+    spellState.letters = [];
+    updateSpellSlots();
+  });
+
+  const reveal = document.getElementById('phonicsReveal');
+  blendStripEl.insertBefore(slots, reveal);
+  blendStripEl.insertBefore(clearBtn, reveal);
+}
+
+function updateSpellSlots() {
+  const slots = document.getElementById('spellSlots');
+  if (!slots) return;
+  [...slots.children].forEach((slot, i) => {
+    const ch = spellState.letters[i];
+    slot.textContent = ch || '';
+    slot.classList.toggle('filled', !!ch);
+  });
+}
+
+function renderLetterBank(item, category) {
+  const arabic = isArabicCategory(category);
+  const parts = wordParts(item, category);
+  const bare = parts.map((ch) => ch.replace(FATHA, ''));
+  const alphabet = (arabic ? AR_LETTERS : EN_LETTERS).filter((ch) => !bare.includes(ch));
+  const extras = shuffle(alphabet).slice(0, 3).map((ch) => (arabic ? ch + FATHA : ch));
+  const bank = shuffle([...parts, ...extras]);
+
+  bank.forEach((ch) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'choice-card letter-tile';
+    btn.setAttribute('aria-label', ch);
+    btn.textContent = ch;
+    btn.addEventListener('click', () => tapSpellLetter(ch, btn));
+    choicesGridEl.appendChild(btn);
+  });
+}
+
+function tapSpellLetter(ch, btn) {
+  const { target, category } = spellState;
+  if (!target) return;
+  const parts = wordParts(target, category);
+  if (spellState.letters.length >= parts.length) return;
+
+  spellState.letters.push(ch);
+  updateSpellSlots();
+  speakSpellLetter(ch, category);
+
+  if (spellState.letters.length < parts.length) return;
+
+  const slots = document.getElementById('spellSlots');
+  if (spellState.letters.join('') === parts.join('')) {
+    handleChoice(slots, target);
+  } else {
+    playTryAgainSound();
+    if (slots) slots.classList.add('wrong');
+    const tryMsg = `حاول تاني يا ${CHILD_NAME}! 💪`;
+    feedbackBannerEl.textContent = tryMsg;
+    feedbackBannerEl.className = 'feedback-banner feedback-try';
+    speakArabic('حَاوِل تَانِي يَا حَمْزَة');
+    setTimeout(() => {
+      if (slots) slots.classList.remove('wrong');
+      spellState.letters = [];
+      updateSpellSlots();
+      replaySounds(target, category);
+    }, 1100);
+  }
+}
+
+function speakSpellLetter(ch, category) {
+  if (!soundEnabled || !('speechSynthesis' in window)) return;
+  if (isArabicCategory(category)) speakArabic(ch, null, true);
+  else speakEnglish(PHONEMES[ch] || ch, 0.7, true);
 }
 
 // The word card from his book: a drawing, the letters with a dot under each one
@@ -448,7 +585,7 @@ function renderWordPrompt(item) {
   listen.type = 'button';
   listen.className = 'listen-btn';
   listen.innerHTML = '<span aria-hidden="true">🔊</span> اسمع تاني';
-  listen.addEventListener('click', () => soundOutWord(item, currentCategory));
+  listen.addEventListener('click', () => replaySounds(item, currentCategory));
 
   const reveal = document.createElement('div');
   reveal.className = 'phonics-reveal';
@@ -469,14 +606,14 @@ function letterBox(ch) {
 
 // The whole word as the book shows it: letters, dots, arrow underneath.
 function buildWordStrip(item, category) {
-  const arabic = category === 'arabicWords';
+  const arabic = isArabicCategory(category);
   const wrap = document.createElement('div');
   wrap.className = 'blend-strip-card';
   wrap.setAttribute('dir', arabic ? 'rtl' : 'ltr');
 
   const row = document.createElement('div');
   row.className = 'blend-row';
-  (arabic ? item.letters : item.word.split('')).forEach((ch) => row.appendChild(letterBox(ch)));
+  wordParts(item, category).forEach((ch) => row.appendChild(letterBox(ch)));
 
   const arrow = document.createElement('div');
   arrow.className = 'blend-arrow';
@@ -492,7 +629,7 @@ function buildWordStrip(item, category) {
 function revealWord(item, category) {
   const reveal = document.getElementById('phonicsReveal');
   if (!reveal) return;
-  const arabic = category === 'arabicWords';
+  const arabic = isArabicCategory(category);
 
   // drawing on one side, the letters with their dots and the whole word on the
   // other, the way the page in his book shows a word
@@ -510,7 +647,7 @@ function revealWord(item, category) {
   const label = document.createElement('span');
   label.className = 'blend-word';
   label.setAttribute('dir', arabic ? 'rtl' : 'ltr');
-  label.textContent = arabic ? item.display : item.word;
+  label.textContent = wordText(item, category);
   wordCol.appendChild(label);
 
   row.appendChild(wordCol);
@@ -519,10 +656,32 @@ function revealWord(item, category) {
 }
 
 // "c ... a ... t ... cat": each sound on its own, then the blended word.
+function replaySounds(item, category) {
+  if (isSpelling(category)) soundOutLetters(item, category);
+  else soundOutWord(item, category);
+}
+
+// Spelling round: the sounds only, one after the other, with no whole word at
+// the end, because the child has to build the word himself.
+function soundOutLetters(item, category) {
+  const arabic = isArabicCategory(category);
+  const parts = wordParts(item, category);
+  const STEP = arabic ? 850 : 720;
+
+  if (!soundEnabled || !('speechSynthesis' in window)) return;
+
+  parts.forEach((ch, i) => {
+    setTimeout(() => {
+      if (arabic) speakArabic(ch, null, i === 0);
+      else speakEnglish(PHONEMES[ch] || ch, 0.7, i === 0);
+    }, i * STEP);
+  });
+}
+
 function soundOutWord(item, category, onDone) {
-  const arabic = category === 'arabicWords';
-  const parts = arabic ? item.letters : item.word.split('');
-  const whole = arabic ? item.display : item.word;
+  const arabic = isArabicCategory(category);
+  const parts = wordParts(item, category);
+  const whole = wordText(item, category);
   const STEP = arabic ? 850 : 720;
 
   if (!soundEnabled || !('speechSynthesis' in window)) {
@@ -549,13 +708,15 @@ function handleChoice(btn, item) {
 
   if (item.id === currentTarget.id) {
     locked = true;
-    btn.classList.add('correct');
+    if (btn) btn.classList.add('correct');
     stars++;
     updateStarsUI();
     playSuccessSound();
     launchConfetti();
 
-    if (isWordGame(currentCategory)) revealWord(currentTarget, currentCategory);
+    if (isWordGame(currentCategory) || isSpelling(currentCategory)) {
+      revealWord(currentTarget, currentCategory);
+    }
 
     const praise = PRAISES[Math.floor(Math.random() * PRAISES.length)];
     feedbackBannerEl.textContent = praise.text;
@@ -585,7 +746,9 @@ function handleChoice(btn, item) {
     btn.classList.add('wrong');
     playTryAgainSound();
 
-    if (isWordGame(currentCategory)) setTimeout(() => soundOutWord(item, currentCategory), 700);
+    if (isWordGame(currentCategory) || isSpelling(currentCategory)) {
+      setTimeout(() => replaySounds(item, currentCategory), 700);
+    }
 
     const tryMsg = `حاول تاني يا ${CHILD_NAME}! 💪`;
     feedbackBannerEl.textContent = tryMsg;
