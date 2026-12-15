@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="50%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+    <linearGradient id="star" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="115" fill="url(#bg)"/>
+  <circle cx="110" cy="110" r="34" fill="#fde047" opacity="0.35"/>
+  <circle cx="410" cy="130" r="24" fill="#67e8f9" opacity="0.4"/>
+  <circle cx="400" cy="400" r="42" fill="#86efac" opacity="0.3"/>
+  <polygon points="256,64 285,134 360,140 302,188 320,262 256,222 192,262 210,188 152,140 227,134" fill="url(#star)" stroke="#ffffff" stroke-width="10" stroke-linejoin="round"/>
+  <text x="256" y="395" text-anchor="middle" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="112" font-weight="900" fill="#ffffff">حمزة</text>
+</svg>

@@ -1,0 +1,21 @@
+{
+  "name": "لعب حمزة",
+  "short_name": "لعب حمزة",
+  "description": "لعبة الحروف والأرقام والألوان والحيوانات بالعربي لحمزة",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff7ed",
+  "theme_color": "#7c3aed",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
