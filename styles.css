@@ -749,3 +749,62 @@ p {
   color: #4c1d95;
   font-family: 'Trebuchet MS', 'Segoe UI', Tahoma, Arial, sans-serif;
 }
+
+/* The new exercise cards and their quiz screens */
+.cat-quiz {
+  background: linear-gradient(145deg, #93c5fd, #1d4ed8);
+  box-shadow: 0 8px 0 #1e40af, var(--shadow);
+}
+
+.cat-math {
+  background: linear-gradient(145deg, #6ee7b7, #047857);
+  box-shadow: 0 8px 0 #065f46, var(--shadow);
+}
+
+.quiz-big {
+  font-size: 3.2rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #4c1d95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.quiz-row {
+  direction: ltr;
+}
+
+.quiz-missing {
+  color: #db2777;
+}
+
+.quiz-choice-text {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #4c1d95;
+}
+
+.quiz-choice-emoji {
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.letter-tile-text {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #4c1d95;
+  font-family: 'Trebuchet MS', 'Segoe UI', Tahoma, Arial, sans-serif;
+}
+
+.joined-word {
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: #4c1d95;
+  font-family: 'Segoe UI', Tahoma, 'Trebuchet MS', Arial, sans-serif;
+}
+
+.joined-word-main {
+  font-size: 2.3rem;
+}
