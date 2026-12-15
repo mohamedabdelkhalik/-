@@ -143,7 +143,7 @@ function quizTens() {
     text: 'كمّل العد بالعشرات',
     answer: String(next),
     say: `${TENS[idx - 1][1]}، ${TENS[idx][1]}، كَمِّل العَدّ`,
-    prompt: `<div class="quiz-big quiz-row"><span>${arNum(TENS[idx - 1][0])}</span><span>${arNum(next)}</span><span class="quiz-missing">؟</span></div>`,
+    prompt: `<div class="quiz-big"><span>${arNum(TENS[idx - 1][0])}</span><span>${arNum(next)}</span><span class="quiz-missing">؟</span></div>`,
     choices: shuffle([next, ...opts]).map((v) => ({ id: String(v), html: `<span class="quiz-choice-text">${arNum(v)}</span>` }))
   };
 }
@@ -177,7 +177,7 @@ function quizOrder() {
     text: `دوس على الأرقام من الأصغر للأكبر يا ${CHILD_NAME}`,
     sequence: nums.slice().sort((a, b) => a - b).map(String),
     say: 'دُوس عَلَى الأَرْقَام مِن الأَصْغَر لِلأَكْبَر',
-    prompt: '<div class="quiz-big">1 2 3</div>',
+    prompt: '<div class="quiz-big">١ ٢ ٣</div>',
     choices: shuffle(nums).map((n) => ({ id: String(n), html: `<span class="quiz-choice-text">${arNum(n)}</span>` }))
   };
 }
