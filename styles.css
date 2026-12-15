@@ -262,6 +262,97 @@ p {
   box-shadow: 0 8px 0 #047857, var(--shadow);
 }
 
+.cat-phonics {
+  background: linear-gradient(145deg, #a78bfa, #7c3aed);
+  box-shadow: 0 8px 0 #5b21b6, var(--shadow);
+}
+
+.cat-arabic {
+  background: linear-gradient(145deg, #f472b6, #be185d);
+  box-shadow: 0 8px 0 #9d174d, var(--shadow);
+}
+
+/* Blending strip (phonics): letters with a dot under each, arrow underneath */
+.blend-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  background: var(--card-bg);
+  border-radius: 26px;
+  padding: 1rem 1.1rem 0.9rem;
+  margin: 0.9rem 0;
+  box-shadow: var(--shadow);
+}
+
+.blend-row {
+  display: flex;
+  flex-direction: row;
+  gap: 0.55rem;
+}
+
+.blend-letter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  border: none;
+  background: transparent;
+  padding: 0.1rem 0.25rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.blend-glyph {
+  font-family: 'Trebuchet MS', 'Segoe UI', Arial, sans-serif;
+  font-size: 2.7rem;
+  line-height: 1;
+  font-weight: 800;
+  color: #4c1d95;
+}
+
+.blend-dot {
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: 50%;
+  background: #7c3aed;
+}
+
+.blend-tapped .blend-glyph {
+  color: #db2777;
+  transform: scale(1.14);
+}
+
+.blend-glyph {
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.blend-arrow {
+  border: none;
+  background: transparent;
+  font-size: 1.9rem;
+  line-height: 1;
+  color: #f59e0b;
+  letter-spacing: 0.35rem;
+  padding: 0.15rem 0.4rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.blend-tapped.blend-arrow {
+  color: #db2777;
+  transform: translateX(0.3rem);
+}
+
+.blend-word {
+  font-family: 'Trebuchet MS', 'Segoe UI', Arial, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #6d28d9;
+  letter-spacing: 0.16rem;
+}
+
 /* Game Screen */
 .question-box {
   background: var(--card-bg);
@@ -465,4 +556,118 @@ p {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Word games: the drawing, the listen button, and the word strip */
+.phonics-pic {
+  font-size: 3.6rem;
+  line-height: 1;
+}
+
+.listen-btn {
+  border: none;
+  border-radius: 999px;
+  background: #ede9fe;
+  color: #5b21b6;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  padding: 0.5rem 1.05rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.listen-btn:active {
+  transform: scale(0.96);
+}
+
+.phonics-reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  min-height: 0;
+}
+
+.reveal-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+}
+
+.reveal-row .phonics-pic {
+  font-size: 3rem;
+}
+
+.reveal-word-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.blend-strip-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.choice-strip {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  gap: 0.15rem;
+}
+
+.choice-strip .blend-glyph {
+  font-size: 1.9rem;
+}
+
+.choice-strip .blend-dot {
+  width: 0.4rem;
+  height: 0.4rem;
+}
+
+.choice-arrow {
+  display: block;
+  font-size: 1.05rem;
+  line-height: 1;
+  color: #f59e0b;
+  letter-spacing: 0.2rem;
+  margin-top: 0.15rem;
+}
+
+.choice-card {
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+/* Word games keep three short strips side by side on a phone */
+.choices-grid.word-game {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+}
+
+.choices-grid.word-game .choice-card {
+  min-block-size: 108px;
+  padding: 0.85rem 0.3rem;
+  border-radius: 20px;
+  border-width: 3px;
+  gap: 0.1rem;
+}
+
+.choices-grid.word-game .choice-strip .blend-glyph {
+  font-size: 1.55rem;
+}
+
+.choices-grid.word-game .choice-strip .blend-dot {
+  width: 0.34rem;
+  height: 0.34rem;
+}
+
+.choices-grid.word-game .choice-arrow {
+  font-size: 0.9rem;
 }
