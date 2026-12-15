@@ -1,4 +1,5 @@
 const CHILD_NAME = 'حمزة';
+const CHILD_SAY = 'حَمْزَة';
 
 const DATA = {
   colors: {
@@ -49,31 +50,119 @@ const DATA = {
   letters: {
     title: 'الحروف 🔤',
     items: [
-      { id: 'alef', display: 'أ', speak: 'حرف الألف، أسد', word: 'أسد', emoji: '🦁' },
-      { id: 'baa', display: 'ب', speak: 'حرف الباء، بطة', word: 'بطة', emoji: '🦆' },
-      { id: 'taa', display: 'ت', speak: 'حرف التاء، تفاحة', word: 'تفاحة', emoji: '🍎' },
-      { id: 'thaa', display: 'ث', speak: 'حرف الثاء، ثعلب', word: 'ثعلب', emoji: '🦊' },
-      { id: 'jeem', display: 'ج', speak: 'حرف الجيم، جمل', word: 'جمل', emoji: '🐪' },
-      { id: 'haa', display: 'ح', speak: 'حرف الحاء، حصان', word: 'حصان', emoji: '🐴' },
-      { id: 'khaa', display: 'خ', speak: 'حرف الخاء، خروف', word: 'خروف', emoji: '🐑' },
-      { id: 'dal', display: 'د', speak: 'حرف الدال، دب', word: 'دب', emoji: '🐻' },
-      { id: 'zay', display: 'ز', speak: 'حرف الزاي، زرافة', word: 'زرافة', emoji: '🦒' },
-      { id: 'seen', display: 'س', speak: 'حرف السين، سمكة', word: 'سمكة', emoji: '🐟' },
-      { id: 'sheen', display: 'ش', speak: 'حرف الشين، شمس', word: 'شمس', emoji: '☀️' },
-      { id: 'ain', display: 'ع', speak: 'حرف العين، عنب', word: 'عنب', emoji: '🍇' },
-      { id: 'faa', display: 'ف', speak: 'حرف الفاء، فيل', word: 'فيل', emoji: '🐘' },
-      { id: 'qaf', display: 'ق', speak: 'حرف القاف، قطة', word: 'قطة', emoji: '🐱' },
-      { id: 'kaf', display: 'ك', speak: 'حرف الكاف، كلب', word: 'كلب', emoji: '🐶' },
-      { id: 'meem', display: 'م', speak: 'حرف الميم، موز', word: 'موز', emoji: '🍌' }
+      { id: 'alef', display: 'أ', name: 'ألف', word: 'أسد', emoji: '🦁', say: 'حَرْف أَلِف، أَسَد' },
+      { id: 'baa', display: 'ب', name: 'باء', word: 'بطة', emoji: '🦆', say: 'حَرْف بَاء، بَطَّة' },
+      { id: 'taa', display: 'ت', name: 'تاء', word: 'تفاحة', emoji: '🍎', say: 'حَرْف تَاء، تُفَّاحَة' },
+      { id: 'thaa', display: 'ث', name: 'ثاء', word: 'ثعلب', emoji: '🦊', say: 'حَرْف ثَاء، ثَعْلَب' },
+      { id: 'jeem', display: 'ج', name: 'جيم', word: 'جمل', emoji: '🐪', say: 'حَرْف جِيم، جَمَل' },
+      { id: 'haa', display: 'ح', name: 'حاء', word: 'حصان', emoji: '🐴', say: 'حَرْف حَاء، حِصَان' },
+      { id: 'khaa', display: 'خ', name: 'خاء', word: 'خروف', emoji: '🐑', say: 'حَرْف خَاء، خَرُوف' },
+      { id: 'dal', display: 'د', name: 'دال', word: 'دب', emoji: '🐻', say: 'حَرْف دَال، دُبّ' },
+      { id: 'thal', display: 'ذ', name: 'ذال', word: 'ذئب', emoji: '🐺', say: 'حَرْف ذَال، ذِئْب' },
+      { id: 'raa', display: 'ر', name: 'راء', word: 'روبوت', emoji: '🤖', say: 'حَرْف رَاء، رُوبُوت' },
+      { id: 'zay', display: 'ز', name: 'زاي', word: 'زرافة', emoji: '🦒', say: 'حَرْف زَاي، زَرَافَة' },
+      { id: 'seen', display: 'س', name: 'سين', word: 'سمكة', emoji: '🐟', say: 'حَرْف سِين، سَمَكَة' },
+      { id: 'sheen', display: 'ش', name: 'شين', word: 'شمس', emoji: '☀️', say: 'حَرْف شِين، شَمْس' },
+      { id: 'sad', display: 'ص', name: 'صاد', word: 'صاروخ', emoji: '🚀', say: 'حَرْف صَاد، صَارُوخ' },
+      { id: 'dad', display: 'ض', name: 'ضاد', word: 'ضفدع', emoji: '🐸', say: 'حَرْف ضَاد، ضِفْدَع' },
+      { id: 'taa2', display: 'ط', name: 'طاء', word: 'طيارة', emoji: '✈️', say: 'حَرْف طَاء، طَيَّارَة' },
+      { id: 'zaa2', display: 'ظ', name: 'ظاء', word: 'ظرف', emoji: '✉️', say: 'حَرْف ظَاء، ظَرْف' },
+      { id: 'ain', display: 'ع', name: 'عين', word: 'عنب', emoji: '🍇', say: 'حَرْف عَيْن، عِنَب' },
+      { id: 'ghain', display: 'غ', name: 'غين', word: 'غزال', emoji: '🦌', say: 'حَرْف غَيْن، غَزَال' },
+      { id: 'faa', display: 'ف', name: 'فاء', word: 'فيل', emoji: '🐘', say: 'حَرْف فَاء، فِيل' },
+      { id: 'qaf', display: 'ق', name: 'قاف', word: 'قطة', emoji: '🐱', say: 'حَرْف قَاف، قِطَّة' },
+      { id: 'kaf', display: 'ك', name: 'كاف', word: 'كلب', emoji: '🐶', say: 'حَرْف كَاف، كَلْب' },
+      { id: 'lam', display: 'ل', name: 'لام', word: 'ليمون', emoji: '🍋', say: 'حَرْف لَام، لَيْمُون' },
+      { id: 'meem', display: 'م', name: 'ميم', word: 'موز', emoji: '🍌', say: 'حَرْف مِيم، مَوْز' },
+      { id: 'noon', display: 'ن', name: 'نون', word: 'نحلة', emoji: '🐝', say: 'حَرْف نُون، نَحْلَة' },
+      { id: 'haa2', display: 'ه', name: 'هاء', word: 'هدية', emoji: '🎁', say: 'حَرْف هَاء، هَدِيَّة' },
+      { id: 'waw', display: 'و', name: 'واو', word: 'وردة', emoji: '🌹', say: 'حَرْف وَاو، وَرْدَة' },
+      { id: 'yaa', display: 'ي', name: 'ياء', word: 'يد', emoji: '✋', say: 'حَرْف يَاء، يَد' }
+    ]
+  },
+  phonics: {
+    title: 'Phonics 🔤',
+    items: [
+      { id: 'cat', word: 'cat', family: '-at', emoji: '🐱' },
+      { id: 'bat', word: 'bat', family: '-at', emoji: '🦇' },
+      { id: 'hat', word: 'hat', family: '-at', emoji: '🎩' },
+      { id: 'rat', word: 'rat', family: '-at', emoji: '🐀' },
+      { id: 'sit', word: 'sit', family: '-it', emoji: '🪑' },
+      { id: 'hit', word: 'hit', family: '-it', emoji: '👊' },
+      { id: 'kit', word: 'kit', family: '-it', emoji: '🧰' },
+      { id: 'pit', word: 'pit', family: '-it', emoji: '🕳️' },
+      { id: 'dog', word: 'dog', family: '-og', emoji: '🐶' },
+      { id: 'log', word: 'log', family: '-og', emoji: '🪵' },
+      { id: 'fog', word: 'fog', family: '-og', emoji: '🌫️' },
+      { id: 'hog', word: 'hog', family: '-og', emoji: '🐷' },
+      { id: 'van', word: 'van', family: '-an', emoji: '🚐' },
+      { id: 'pan', word: 'pan', family: '-an', emoji: '🍳' },
+      { id: 'man', word: 'man', family: '-an', emoji: '👨' },
+      { id: 'sun', word: 'sun', family: '-un', emoji: '☀️' },
+      { id: 'run', word: 'run', family: '-un', emoji: '🏃' },
+      { id: 'bun', word: 'bun', family: '-un', emoji: '🥯' },
+      { id: 'fun', word: 'fun', family: '-un', emoji: '🎉' },
+      { id: 'hen', word: 'hen', family: '-en', emoji: '🐔' },
+      { id: 'pen', word: 'pen', family: '-en', emoji: '🖊️' },
+      { id: 'ten', word: 'ten', family: '-en', emoji: '🔟' },
+      { id: 'pig', word: 'pig', family: '-ig', emoji: '🐖' },
+      { id: 'wig', word: 'wig', family: '-ig', emoji: '💇' },
+      { id: 'dig', word: 'dig', family: '-ig', emoji: '⛏️' },
+      { id: 'pot', word: 'pot', family: '-ot', emoji: '🍲' },
+      { id: 'hot', word: 'hot', family: '-ot', emoji: '🔥' },
+      { id: 'dot', word: 'dot', family: '-ot', emoji: '⚫' },
+      { id: 'cap', word: 'cap', family: '-ap', emoji: '🧢' },
+      { id: 'map', word: 'map', family: '-ap', emoji: '🗺️' },
+      { id: 'tap', word: 'tap', family: '-ap', emoji: '🚰' },
+      { id: 'bug', word: 'bug', family: '-ug', emoji: '🐛' },
+      { id: 'mug', word: 'mug', family: '-ug', emoji: '☕' },
+      { id: 'hug', word: 'hug', family: '-ug', emoji: '🤗' },
+      { id: 'jet', word: 'jet', family: '-et', emoji: '🛩️' },
+      { id: 'net', word: 'net', family: '-et', emoji: '🥅' },
+      { id: 'pet', word: 'pet', family: '-et', emoji: '🐕' },
+      { id: 'wet', word: 'wet', family: '-et', emoji: '💧' },
+      { id: 'zip', word: 'zip', family: '-ip', emoji: '🤐' },
+      { id: 'lip', word: 'lip', family: '-ip', emoji: '👄' },
+      { id: 'hip', word: 'hip', family: '-ip', emoji: '🕺' },
+      { id: 'gum', word: 'gum', family: '-um', emoji: '🍬' },
+      { id: 'hum', word: 'hum', family: '-um', emoji: '🎵' },
+      { id: 'sum', word: 'sum', family: '-um', emoji: '➕' }
+    ]
+  },
+  arabicWords: {
+    title: 'كلمات عربية ✏️',
+    items: [
+      { id: 'جمل', display: 'جَمَل', letters: ['جَ', 'مَ', 'لَ'], emoji: '🐪' },
+      { id: 'سمك', display: 'سَمَك', letters: ['سَ', 'مَ', 'كَ'], emoji: '🐟' },
+      { id: 'قمر', display: 'قَمَر', letters: ['قَ', 'مَ', 'رَ'], emoji: '🌙' },
+      { id: 'عسل', display: 'عَسَل', letters: ['عَ', 'سَ', 'لَ'], emoji: '🍯' },
+      { id: 'حجر', display: 'حَجَر', letters: ['حَ', 'جَ', 'رَ'], emoji: '🪨' },
+      { id: 'نهر', display: 'نَهَر', letters: ['نَ', 'هَ', 'رَ'], emoji: '🏞️' },
+      { id: 'ورق', display: 'وَرَق', letters: ['وَ', 'رَ', 'قَ'], emoji: '📄' },
+      { id: 'زهر', display: 'زَهَر', letters: ['زَ', 'هَ', 'رَ'], emoji: '🌸' },
+      { id: 'بقر', display: 'بَقَر', letters: ['بَ', 'قَ', 'رَ'], emoji: '🐄' },
+      { id: 'جبل', display: 'جَبَل', letters: ['جَ', 'بَ', 'لَ'], emoji: '⛰️' },
+      { id: 'لبن', display: 'لَبَن', letters: ['لَ', 'بَ', 'نَ'], emoji: '🥛' },
+      { id: 'شجر', display: 'شَجَر', letters: ['شَ', 'جَ', 'رَ'], emoji: '🌳' },
+      { id: 'طبق', display: 'طَبَق', letters: ['طَ', 'بَ', 'قَ'], emoji: '🍽️' },
+      { id: 'مطر', display: 'مَطَر', letters: ['مَ', 'طَ', 'رَ'], emoji: '🌧️' },
+      { id: 'أسد', display: 'أَسَد', letters: ['أَ', 'سَ', 'دَ'], emoji: '🦁' },
+      { id: 'رقم', display: 'رَقَم', letters: ['رَ', 'قَ', 'مَ'], emoji: '🔢' },
+      { id: 'قلم', display: 'قَلَم', letters: ['قَ', 'لَ', 'مَ'], emoji: '✏️' },
+      { id: 'بلد', display: 'بَلَد', letters: ['بَ', 'لَ', 'دَ'], emoji: '🏙️' },
+      { id: 'وطن', display: 'وَطَن', letters: ['وَ', 'طَ', 'نَ'], emoji: '🏳️' },
+      { id: 'حمل', display: 'حَمَل', letters: ['حَ', 'مَ', 'لَ'], emoji: '🐑' },
+      { id: 'جرس', display: 'جَرَس', letters: ['جَ', 'رَ', 'سَ'], emoji: '🔔' },
+      { id: 'شعر', display: 'شَعَر', letters: ['شَ', 'عَ', 'رَ'], emoji: '💇' }
     ]
   }
 };
 
 const PRAISES = [
-  `برافو يا ${CHILD_NAME}! ⭐`,
-  `شاطر يا بطل! 🎉`,
-  `ممتاز يا ${CHILD_NAME}! 🌟`,
-  `هايل يا حبيبي! 👏`
+  { text: `برافو يا ${CHILD_NAME}! ⭐`, say: 'بْرَافُو يَا حَمْزَة' },
+  { text: 'شاطر يا بطل! 🎉', say: 'شَاطِر يَا بَطَل' },
+  { text: `ممتاز يا ${CHILD_NAME}! 🌟`, say: 'مُمْتَاز يَا حَمْزَة' },
+  { text: 'هايل يا حبيبي! 👏', say: 'هَايِل يَا حَبِيبِي' }
 ];
 
 let stars = Number(localStorage.getItem('hamza_stars') || 0);
@@ -82,6 +171,7 @@ let currentCategory = null;
 let currentTarget = null;
 let lastTargetId = null;
 let roundNumber = 0;
+let advanceToken = 0;
 let locked = false;
 let audioCtx = null;
 let deferredInstallPrompt = null;
@@ -100,6 +190,7 @@ const feedbackBannerEl = document.getElementById('feedbackBanner');
 const choicesGridEl = document.getElementById('choicesGrid');
 const confettiLayerEl = document.getElementById('confettiLayer');
 const installBtn = document.getElementById('installBtn');
+const blendStripEl = document.getElementById('blendStrip');
 
 function toArabicDigits(num) {
   return String(num).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
@@ -150,14 +241,27 @@ function playTryAgainSound() {
   playTone([330, 293.66], 0.14);
 }
 
-function speakArabic(text) {
-  if (!soundEnabled || !('speechSynthesis' in window)) return;
+function speakArabic(text, onDone, cancelPrevious = true) {
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    if (typeof onDone === 'function') onDone();
+  };
+
+  if (!soundEnabled || !('speechSynthesis' in window)) {
+    finish();
+    return;
+  }
+
   try {
-    window.speechSynthesis.cancel();
+    if (cancelPrevious) window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = 'ar-EG';
     utter.rate = 0.88;
     utter.pitch = 1.12;
+    utter.addEventListener('end', finish);
+    utter.addEventListener('error', finish);
 
     const voices = window.speechSynthesis.getVoices();
     const arVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('ar'));
@@ -166,8 +270,35 @@ function speakArabic(text) {
     window.speechSynthesis.speak(utter);
   } catch {
     // fallback للمؤثرات الصوتية فقط
+    finish();
   }
 }
+
+// English speech for the phonics game (the Arabic voice would read "cat" as "كات").
+function speakEnglish(text, rate = 0.8, cancelPrevious = true) {
+  if (!soundEnabled || !('speechSynthesis' in window)) return;
+  try {
+    if (cancelPrevious) window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-US';
+    utter.rate = rate;
+    utter.pitch = 1.05;
+    const voices = window.speechSynthesis.getVoices();
+    const enVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('en'));
+    if (enVoice) utter.voice = enVoice;
+    window.speechSynthesis.speak(utter);
+  } catch {
+    // الصوت مش متاح
+  }
+}
+
+// A single letter read as its sound, not its name (t as "tuh", not "tee").
+const PHONEMES = {
+  a: 'ah', b: 'buh', c: 'kuh', d: 'duh', e: 'eh', f: 'ff', g: 'guh', h: 'huh',
+  i: 'ih', j: 'juh', k: 'kuh', l: 'll', m: 'mm', n: 'nn', o: 'oh', p: 'puh',
+  q: 'kwuh', r: 'rr', s: 'sss', t: 'tuh', u: 'uh', v: 'vv', w: 'wuh', x: 'ks',
+  y: 'yuh', z: 'zz'
+};
 
 function shuffle(arr) {
   const copy = [...arr];
@@ -178,12 +309,26 @@ function shuffle(arr) {
   return copy;
 }
 
+function isWordGame(category) {
+  return category === 'phonics' || category === 'arabicWords';
+}
+
 function buildQuestionText(category, item) {
   if (category === 'colors') return `فين ${item.speak} يا ${CHILD_NAME}؟`;
   if (category === 'animals') return `فين ${item.name} يا ${CHILD_NAME}؟`;
   if (category === 'numbers') return `فين ${item.name} يا ${CHILD_NAME}؟`;
-  if (category === 'letters') return `فين ${item.speak} يا ${CHILD_NAME}؟`;
+  if (category === 'letters') return `فين حرف ${item.name}، ${item.word} يا ${CHILD_NAME}؟`;
+  if (category === 'phonics') return `اسمع الكلمة واختار الكلمة الصح يا ${CHILD_NAME}`;
+  if (category === 'arabicWords') return `اسمع الكلمة واختار الكلمة الصح يا ${CHILD_NAME}`;
   return `اختار الصح يا ${CHILD_NAME}!`;
+}
+
+// What the voice actually reads. Arabic TTS mispronounces a bare letter glyph
+// (it reads ج as "ج" instead of "جيم"), so the letter games carry a spelled-out,
+// vowelled `say` line and the speech never uses the displayed text.
+function buildSpeechText(category, item) {
+  const what = item.say || (category === 'colors' ? item.speak : item.name);
+  return `فِين ${what} يَا ${CHILD_SAY}؟`;
 }
 
 function launchConfetti() {
@@ -221,12 +366,22 @@ function renderChoiceContent(category, item) {
       <span class="choice-label">${item.emoji} ${item.word}</span>
     `;
   }
+  if (isWordGame(category)) {
+    const arabic = category === 'arabicWords';
+    const parts = arabic ? item.letters : item.word.split('');
+    const letters = parts
+      .map((ch) => `<span class="blend-letter"><span class="blend-glyph">${ch}</span><span class="blend-dot"></span></span>`)
+      .join('');
+    return `<span class="choice-strip" dir="${arabic ? 'rtl' : 'ltr'}">${letters}</span>`
+      + `<span class="choice-arrow" dir="${arabic ? 'rtl' : 'ltr'}" aria-hidden="true">${arabic ? '⟵' : '⟶'}</span>`;
+  }
   return '';
 }
 
 function nextQuestion() {
   locked = false;
   roundNumber++;
+  advanceToken++;
   feedbackBannerEl.textContent = '';
   feedbackBannerEl.className = 'feedback-banner';
 
@@ -236,7 +391,10 @@ function nextQuestion() {
   lastTargetId = target.id;
   currentTarget = target;
 
-  const distractors = shuffle(catData.items.filter((i) => i.id !== target.id)).slice(0, 2);
+  const distractorPool = currentCategory === 'phonics'
+    ? catData.items.filter((i) => i.family === target.family && i.id !== target.id)
+    : catData.items.filter((i) => i.id !== target.id);
+  const distractors = shuffle(distractorPool).slice(0, 2);
   const choices = shuffle([target, ...distractors]);
 
   categoryBadgeEl.textContent = catData.title;
@@ -244,7 +402,17 @@ function nextQuestion() {
 
   const qText = buildQuestionText(currentCategory, target);
   questionTextEl.textContent = qText;
+  speakBtn.classList.toggle('hidden', isWordGame(currentCategory));
 
+  if (isWordGame(currentCategory)) {
+    renderWordPrompt(target);
+    blendStripEl.classList.remove('hidden');
+  } else {
+    blendStripEl.classList.add('hidden');
+    blendStripEl.innerHTML = '';
+  }
+
+  choicesGridEl.classList.toggle('word-game', isWordGame(currentCategory));
   choicesGridEl.innerHTML = '';
   choices.forEach((item) => {
     const btn = document.createElement('button');
@@ -256,7 +424,124 @@ function nextQuestion() {
     choicesGridEl.appendChild(btn);
   });
 
-  speakArabic(qText);
+  // The phonics round stays silent on purpose: the child taps the letters and
+  // the blending arrow himself, which is the exercise.
+  if (isWordGame(currentCategory)) {
+    // letter by letter, then the whole word, the way his book does it
+    soundOutWord(target, currentCategory);
+  } else {
+    speakArabic(buildSpeechText(currentCategory, target));
+  }
+}
+
+// The word card from his book: a drawing, the letters with a dot under each one
+// and a left-to-right arrow, and the voice saying the sounds then the word.
+function renderWordPrompt(item) {
+  blendStripEl.innerHTML = '';
+
+  const pic = document.createElement('div');
+  pic.className = 'phonics-pic';
+  pic.setAttribute('aria-hidden', 'true');
+  pic.textContent = item.emoji;
+
+  const listen = document.createElement('button');
+  listen.type = 'button';
+  listen.className = 'listen-btn';
+  listen.innerHTML = '<span aria-hidden="true">🔊</span> اسمع تاني';
+  listen.addEventListener('click', () => soundOutWord(item, currentCategory));
+
+  const reveal = document.createElement('div');
+  reveal.className = 'phonics-reveal';
+  reveal.id = 'phonicsReveal';
+
+  blendStripEl.appendChild(pic);
+  blendStripEl.appendChild(listen);
+  blendStripEl.appendChild(reveal);
+}
+
+// One letter box: the letter with its dot underneath.
+function letterBox(ch) {
+  const span = document.createElement('span');
+  span.className = 'blend-letter';
+  span.innerHTML = `<span class="blend-glyph">${ch}</span><span class="blend-dot" aria-hidden="true"></span>`;
+  return span;
+}
+
+// The whole word as the book shows it: letters, dots, arrow underneath.
+function buildWordStrip(item, category) {
+  const arabic = category === 'arabicWords';
+  const wrap = document.createElement('div');
+  wrap.className = 'blend-strip-card';
+  wrap.setAttribute('dir', arabic ? 'rtl' : 'ltr');
+
+  const row = document.createElement('div');
+  row.className = 'blend-row';
+  (arabic ? item.letters : item.word.split('')).forEach((ch) => row.appendChild(letterBox(ch)));
+
+  const arrow = document.createElement('div');
+  arrow.className = 'blend-arrow';
+  arrow.setAttribute('aria-hidden', 'true');
+  arrow.textContent = arabic ? '⟵' : '⟶';
+
+  wrap.appendChild(row);
+  wrap.appendChild(arrow);
+  return wrap;
+}
+
+// After a correct answer the word appears next to its drawing, like the book.
+function revealWord(item, category) {
+  const reveal = document.getElementById('phonicsReveal');
+  if (!reveal) return;
+  const arabic = category === 'arabicWords';
+
+  // drawing on one side, the letters with their dots and the whole word on the
+  // other, the way the page in his book shows a word
+  const row = document.createElement('div');
+  row.className = 'reveal-row';
+  row.setAttribute('dir', arabic ? 'rtl' : 'ltr');
+
+  const pic = document.querySelector('#blendStrip .phonics-pic');
+  if (pic) row.appendChild(pic);
+
+  const wordCol = document.createElement('div');
+  wordCol.className = 'reveal-word-col';
+  wordCol.appendChild(buildWordStrip(item, category));
+
+  const label = document.createElement('span');
+  label.className = 'blend-word';
+  label.setAttribute('dir', arabic ? 'rtl' : 'ltr');
+  label.textContent = arabic ? item.display : item.word;
+  wordCol.appendChild(label);
+
+  row.appendChild(wordCol);
+  reveal.innerHTML = '';
+  reveal.appendChild(row);
+}
+
+// "c ... a ... t ... cat": each sound on its own, then the blended word.
+function soundOutWord(item, category, onDone) {
+  const arabic = category === 'arabicWords';
+  const parts = arabic ? item.letters : item.word.split('');
+  const whole = arabic ? item.display : item.word;
+  const STEP = arabic ? 850 : 720;
+
+  if (!soundEnabled || !('speechSynthesis' in window)) {
+    if (typeof onDone === 'function') onDone();
+    return;
+  }
+
+  parts.forEach((ch, i) => {
+    setTimeout(() => {
+      if (arabic) speakArabic(ch, null, i === 0);
+      else speakEnglish(PHONEMES[ch] || ch, 0.7, i === 0);
+    }, i * STEP);
+  });
+  setTimeout(() => {
+    if (arabic) speakArabic(whole, null, false);
+    else speakEnglish(whole, 0.85, false);
+  }, parts.length * STEP + 180);
+
+  if (typeof onDone === 'function') setTimeout(onDone, parts.length * STEP + 1600);
 }
 
 function handleChoice(btn, item) {
@@ -270,32 +555,49 @@ function handleChoice(btn, item) {
     playSuccessSound();
     launchConfetti();
 
-    const praise = PRAISES[Math.floor(Math.random() * PRAISES.length)];
-    feedbackBannerEl.textContent = praise;
-    feedbackBannerEl.className = 'feedback-banner feedback-good';
-    speakArabic(praise.replace(/[⭐🎉🌟👏]/g, ''));
+    if (isWordGame(currentCategory)) revealWord(currentTarget, currentCategory);
 
-    setTimeout(() => {
-      if (!gameScreen.classList.contains('hidden')) {
-        nextQuestion();
-      }
-    }, 1500);
+    const praise = PRAISES[Math.floor(Math.random() * PRAISES.length)];
+    feedbackBannerEl.textContent = praise.text;
+    feedbackBannerEl.className = 'feedback-banner feedback-good';
+
+    // Move on only after the praise has been heard. The old 1.5s timer cut the
+    // spoken praise off mid-word because the next question cancels speech.
+    const MIN_PRAISE_MS = 1600;
+    const MAX_PRAISE_MS = 5000;
+    const token = advanceToken;
+    const shownAt = Date.now();
+    let advanced = false;
+    const advance = () => {
+      if (advanced) return;
+      advanced = true;
+      const wait = Math.max(0, MIN_PRAISE_MS - (Date.now() - shownAt));
+      setTimeout(() => {
+        if (token !== advanceToken) return;
+        if (!gameScreen.classList.contains('hidden')) nextQuestion();
+      }, wait);
+    };
+    setTimeout(advance, MAX_PRAISE_MS);
+    speakArabic(praise.say, advance);
   } else {
     btn.classList.remove('wrong');
     void btn.offsetWidth;
     btn.classList.add('wrong');
     playTryAgainSound();
 
+    if (isWordGame(currentCategory)) setTimeout(() => soundOutWord(item, currentCategory), 700);
+
     const tryMsg = `حاول تاني يا ${CHILD_NAME}! 💪`;
     feedbackBannerEl.textContent = tryMsg;
     feedbackBannerEl.className = 'feedback-banner feedback-try';
-    speakArabic(`حاول تاني يا ${CHILD_NAME}`);
+    speakArabic('حَاوِل تَانِي يَا حَمْزَة');
   }
 }
 
 function startCategory(category) {
   currentCategory = category;
   roundNumber = 0;
+  advanceToken++;
   lastTargetId = null;
   homeScreen.classList.add('hidden');
   gameScreen.classList.remove('hidden');
@@ -318,7 +620,7 @@ homeBtn.addEventListener('click', goHome);
 
 speakBtn.addEventListener('click', () => {
   if (currentCategory && currentTarget) {
-    speakArabic(buildQuestionText(currentCategory, currentTarget));
+    speakArabic(buildSpeechText(currentCategory, currentTarget));
   }
 });
 
