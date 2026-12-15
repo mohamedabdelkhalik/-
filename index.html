@@ -9,7 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="لعب حمزة">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
-  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <title>لعب حمزة ⭐</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -73,6 +74,84 @@
             <span class="cat-title">الحروف</span>
             <span class="cat-sub">أ • ب • ت ...</span>
           </button>
+
+          <button type="button" class="cat-card cat-phonics" data-category="phonics">
+            <span class="cat-emoji" aria-hidden="true">🔠</span>
+            <span class="cat-title">الإنجليزي</span>
+            <span class="cat-sub">c • a • t ⟶ cat</span>
+          </button>
+
+          <button type="button" class="cat-card cat-arabic" data-category="arabicWords">
+            <span class="cat-emoji" aria-hidden="true">✏️</span>
+            <span class="cat-title">كلمات عربية</span>
+            <span class="cat-sub">جَ • مَ • لَ ⟵ جَمَل</span>
+          </button>
+
+          <button type="button" class="cat-card cat-spell-en" data-category="spellingEn">
+            <span class="cat-emoji" aria-hidden="true">🔡</span>
+            <span class="cat-title">Spelling</span>
+            <span class="cat-sub">اسمع الحروف واكتب الكلمة</span>
+          </button>
+
+          <button type="button" class="cat-card cat-spell-ar" data-category="spellingAr">
+            <span class="cat-emoji" aria-hidden="true">✍️</span>
+            <span class="cat-title">إملاء</span>
+            <span class="cat-sub">اسمع الحروف واكتب الكلمة</span>
+          </button>
+
+          <button type="button" class="cat-card cat-quiz" data-category="letterDictationAr">
+            <span class="cat-emoji" aria-hidden="true">✍️</span>
+            <span class="cat-title">إملاء الحروف</span>
+            <span class="cat-sub">اسمع الحرف واكتبه</span>
+          </button>
+
+          <button type="button" class="cat-card cat-quiz" data-category="letterDictationEn">
+            <span class="cat-emoji" aria-hidden="true">🔤</span>
+            <span class="cat-title">Letter dictation</span>
+            <span class="cat-sub">hear a sound, tap the letter</span>
+          </button>
+
+          <button type="button" class="cat-card cat-math" data-category="oddEven">
+            <span class="cat-emoji" aria-hidden="true">🔢</span>
+            <span class="cat-title">فردي وزوجي</span>
+            <span class="cat-sub">فردي ولا زوجي؟</span>
+          </button>
+
+          <button type="button" class="cat-card cat-math" data-category="tens">
+            <span class="cat-emoji" aria-hidden="true">🔟</span>
+            <span class="cat-title">العشرات</span>
+            <span class="cat-sub">١٠ • ٢٠ • ٣٠ ...</span>
+          </button>
+
+          <button type="button" class="cat-card cat-math" data-category="compare">
+            <span class="cat-emoji" aria-hidden="true">⚖️</span>
+            <span class="cat-title">أكبر وأصغر</span>
+            <span class="cat-sub">فين الرقم الأكبر؟</span>
+          </button>
+
+          <button type="button" class="cat-card cat-math" data-category="order">
+            <span class="cat-emoji" aria-hidden="true">⬆️</span>
+            <span class="cat-title">الترتيب التصاعدي</span>
+            <span class="cat-sub">من الأصغر للأكبر</span>
+          </button>
+
+          <button type="button" class="cat-card cat-quiz" data-category="enWords">
+            <span class="cat-emoji" aria-hidden="true">📚</span>
+            <span class="cat-title">English words</span>
+            <span class="cat-sub">cap • cat • lion ...</span>
+          </button>
+
+          <button type="button" class="cat-card cat-quiz" data-category="arWords">
+            <span class="cat-emoji" aria-hidden="true">📚</span>
+            <span class="cat-title">كلمات عربية</span>
+            <span class="cat-sub">أب • أم • جمل ...</span>
+          </button>
+
+          <button type="button" class="cat-card cat-quiz" data-category="arPositions">
+            <span class="cat-emoji" aria-hidden="true">📍</span>
+            <span class="cat-title">مكان الحرف</span>
+            <span class="cat-sub">أول • وسط • آخر</span>
+          </button>
         </div>
       </div>
     </section>
@@ -93,6 +172,8 @@
       </div>
 
       <div id="feedbackBanner" class="feedback-banner" role="status" aria-live="polite"></div>
+
+      <div id="blendStrip" class="blend-strip hidden" aria-label="وصّل الحروف"></div>
 
       <div class="choices-wrap">
         <div id="choicesGrid" class="choices-grid"></div>
