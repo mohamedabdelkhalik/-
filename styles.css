@@ -272,6 +272,16 @@ p {
   box-shadow: 0 8px 0 #9d174d, var(--shadow);
 }
 
+.cat-spell-en {
+  background: linear-gradient(145deg, #22d3ee, #0e7490);
+  box-shadow: 0 8px 0 #155e75, var(--shadow);
+}
+
+.cat-spell-ar {
+  background: linear-gradient(145deg, #fbbf24, #b45309);
+  box-shadow: 0 8px 0 #92400e, var(--shadow);
+}
+
 /* Blending strip (phonics): letters with a dot under each, arrow underneath */
 .blend-strip {
   display: flex;
@@ -670,4 +680,72 @@ p {
 
 .choices-grid.word-game .choice-arrow {
   font-size: 0.9rem;
+}
+
+/* Spelling: empty slots to fill and big letter tiles to tap */
+.spell-slots {
+  display: flex;
+  flex-direction: row;
+  gap: 0.6rem;
+  margin-top: 0.35rem;
+}
+
+.spell-slot {
+  width: 3.1rem;
+  height: 3.4rem;
+  border-radius: 16px;
+  border: 3px dashed #c4b5fd;
+  background: #faf5ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: 800;
+  color: #4c1d95;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.spell-slot.filled {
+  border-style: solid;
+  border-color: #7c3aed;
+  background: #ede9fe;
+}
+
+.spell-slots.wrong .spell-slot {
+  border-color: #f59e0b;
+  background: #fffbeb;
+  animation: gentleShake 0.35s ease;
+}
+
+.spell-slots.correct .spell-slot {
+  border-color: #22c55e;
+  background: #f0fdf4;
+}
+
+.spell-clear {
+  border: none;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 1.15rem;
+  padding: 0.35rem 0.8rem;
+  margin-top: 0.4rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.choices-grid.letter-bank {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+}
+
+.choices-grid.letter-bank .letter-tile {
+  min-block-size: 78px;
+  padding: 0.5rem 0.2rem;
+  border-radius: 20px;
+  border-width: 3px;
+  font-size: 2rem;
+  font-weight: 800;
+  color: #4c1d95;
+  font-family: 'Trebuchet MS', 'Segoe UI', Tahoma, Arial, sans-serif;
 }
