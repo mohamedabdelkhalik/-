@@ -2,6 +2,9 @@
 // the app breaks the moment the phone is offline. Everything is precached on
 // install, then the shell is served cache-first so it opens with no network.
 const CACHE_NAME = 'hamza-game-v3';
+// Cache storage is shared by every app on this domain, so cleanup below only
+// touches this game's own caches and never another app's.
+const CACHE_PREFIX = 'hamza-game-';
 const SHELL = [
   './',
   './index.html',
@@ -26,7 +29,9 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(
+        keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME).map((k) => caches.delete(k))
+      ))
       .then(() => self.clients.claim())
   );
 });
