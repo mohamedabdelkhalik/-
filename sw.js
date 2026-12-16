@@ -1,5 +1,8 @@
-const CACHE_NAME = 'hamza-game-v2';
-const ASSETS = [
+// The whole game lives in this list: if a file the app needs is missing here,
+// the app breaks the moment the phone is offline. Everything is precached on
+// install, then the shell is served cache-first so it opens with no network.
+const CACHE_NAME = 'hamza-game-v3';
+const SHELL = [
   './',
   './index.html',
   './styles.css',
@@ -14,43 +17,53 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(SHELL))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
+function offlineResponse() {
+  return new Response('', { status: 504, statusText: 'offline' });
+}
 
-  // Network-first, so a new build lands on the next open, with the cache kept
-  // only as the offline fallback. Shell files are fetched with cache: 'no-store'
-  // because GitHub Pages serves them with max-age=600, and a stale app.js next
-  // to fresh HTML breaks the page.
-  const url = new URL(event.request.url);
-  const isShell =
-    url.origin === self.location.origin &&
-    (event.request.mode === 'navigate' || /\.(?:html|js|css|json|svg|webmanifest)$/i.test(url.pathname));
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  const cachePromise = caches.open(CACHE_NAME);
+  const isNavigation = request.mode === 'navigate';
+  // A navigation can arrive as '/', '/index.html' or with a query string, and
+  // all of them must land on the one cached app shell.
+  const key = isNavigation ? './index.html' : request;
+
+  // Refresh the copy in the background on every hit. It never delays the load,
+  // so the next open gets the newest build without needing the network now.
+  const networkPromise = cachePromise.then((cache) =>
+    fetch(request, { cache: 'no-store' })
+      .then((response) => {
+        if (response && response.status === 200) cache.put(key, response.clone());
+        return response;
+      })
+      .catch(() => null)
+  );
+  event.waitUntil(networkPromise);
 
   event.respondWith(
-    fetch(event.request, isShell ? { cache: 'no-store' } : undefined)
-      .then((resp) => {
-        if (resp && resp.status === 200 && resp.type === 'basic') {
-          const clone = resp.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-        }
-        return resp;
-      })
-      .catch(() =>
-        caches.match(event.request).then((hit) => hit || caches.match('./index.html'))
-      )
+    cachePromise
+      .then((cache) => cache.match(key))
+      .then((hit) => hit || networkPromise)
+      .then((response) => response || offlineResponse())
   );
 });

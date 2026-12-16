@@ -791,13 +791,17 @@ function renderChoiceContent(category, item) {
     `;
   }
   if (isWordGame(category)) {
-    const arabic = category === 'arabicWords';
-    const parts = arabic ? item.letters : item.word.split('');
-    const letters = parts
+    if (category === 'arabicWords') {
+      // The whole word as one string so it joins: an Arabic word cut into one
+      // span per letter shows isolated letters and reads "ش ع ر".
+      return `<span class="choice-joined" dir="rtl">${wordText(item, category)}</span>`
+        + '<span class="choice-arrow" dir="rtl" aria-hidden="true">⟵</span>';
+    }
+    const letters = item.word.split('')
       .map((ch) => `<span class="blend-letter"><span class="blend-glyph">${ch}</span><span class="blend-dot"></span></span>`)
       .join('');
-    return `<span class="choice-strip" dir="${arabic ? 'rtl' : 'ltr'}">${letters}</span>`
-      + `<span class="choice-arrow" dir="${arabic ? 'rtl' : 'ltr'}" aria-hidden="true">${arabic ? '⟵' : '⟶'}</span>`;
+    return `<span class="choice-strip" dir="ltr">${letters}</span>`
+      + '<span class="choice-arrow" dir="ltr" aria-hidden="true">⟶</span>';
   }
   return '';
 }
@@ -1019,7 +1023,7 @@ function renderSpellRound(item, category) {
 
 function updateSpellSlots() {
   const slots = document.getElementById('spellSlots');
-  if (!slots) return;
+  if (!slots || slots.classList.contains('joined')) return;
   [...slots.children].forEach((slot, i) => {
     const ch = spellState.letters[i];
     slot.textContent = ch || '';
@@ -1060,6 +1064,7 @@ function tapSpellLetter(ch, btn) {
 
   const slots = document.getElementById('spellSlots');
   if (spellState.letters.join('') === parts.join('')) {
+    mergeSpellWord(target, category);
     handleChoice(slots, target);
   } else {
     playTryAgainSound();
@@ -1075,6 +1080,22 @@ function tapSpellLetter(ch, btn) {
       replaySounds(target, category);
     }, 1100);
   }
+}
+
+// The finished word becomes one string so the browser shapes it as a word:
+// "شعر", not three isolated letters sitting in boxes. The empty slots and the
+// tappable tiles stay per-letter, because those are tiles.
+function mergeSpellWord(item, category) {
+  if (!isArabicCategory(category)) return;
+  const slots = document.getElementById('spellSlots');
+  if (!slots) return;
+  slots.classList.add('joined');
+  slots.innerHTML = '';
+  const word = document.createElement('span');
+  word.className = 'joined-word spell-joined';
+  word.setAttribute('dir', 'rtl');
+  word.textContent = wordText(item, category);
+  slots.appendChild(word);
 }
 
 function speakSpellLetter(ch, category) {
@@ -1155,18 +1176,23 @@ function revealWord(item, category) {
   const wordCol = document.createElement('div');
   wordCol.className = 'reveal-word-col';
   if (arabic) {
+    // One string, never one span per letter. Arabic letters only take their
+    // joined shapes when they are shaped together, so a word built out of
+    // separate spans reads "ش ع ر" instead of "شعر".
     const joined = document.createElement('span');
     joined.className = 'joined-word joined-word-main';
+    joined.setAttribute('dir', 'rtl');
     joined.textContent = wordText(item, category);
     wordCol.appendChild(joined);
-  }
-  wordCol.appendChild(buildWordStrip(item, category));
+  } else {
+    wordCol.appendChild(buildWordStrip(item, category));
 
-  const label = document.createElement('span');
-  label.className = 'blend-word';
-  label.setAttribute('dir', arabic ? 'rtl' : 'ltr');
-  label.textContent = wordText(item, category);
-  wordCol.appendChild(label);
+    const label = document.createElement('span');
+    label.className = 'blend-word';
+    label.setAttribute('dir', 'ltr');
+    label.textContent = wordText(item, category);
+    wordCol.appendChild(label);
+  }
 
   row.appendChild(wordCol);
   reveal.innerHTML = '';
