@@ -66,6 +66,8 @@ function quizLetter(lang) {
   return {
     text: `اسمع الحرف واختار صح يا ${CHILD_NAME}`,
     answer: shown,
+    itemKey: `${arabic ? 'letterDictationAr' : 'letterDictationEn'}:${target}`,
+    itemLabel: shown,
     say: shown,
     speakSound: true,
     prompt: '<div class="quiz-big">🔊</div>',
@@ -82,6 +84,8 @@ function quizOddEven() {
     return {
       text: `الرقم ${arNum(n)} فردي ولا زوجي؟`,
       answer: odd ? 'odd' : 'even',
+      itemKey: `oddEven:${n}`,
+      itemLabel: `${arNum(n)} — فردي ولا زوجي`,
       say: `الرَّقْم ${arNum(n)} فَرْدِي وَلَا زَوْجِي؟`,
       prompt: `<div class="quiz-big">${arNum(n)}</div>`,
       choices: [
@@ -101,6 +105,8 @@ function quizOddEven() {
   return {
     text: wantOdd ? `فين الرقم الفردي يا ${CHILD_NAME}؟` : `فين الرقم الزوجي يا ${CHILD_NAME}؟`,
     answer: String(target),
+    itemKey: `oddEven:${wantOdd ? 'odd' : 'even'}`,
+    itemLabel: wantOdd ? 'الأرقام الفردية' : 'الأرقام الزوجية',
     say: wantOdd ? `فِين الرَّقْم الفَرْدِي يَا ${CHILD_SAY}؟` : `فِين الرَّقْم الزَّوْجِي يَا ${CHILD_SAY}؟`,
     prompt: `<div class="quiz-big">${wantOdd ? 'فردي' : 'زوجي'}</div>`,
     choices: nums.map((n) => ({ id: String(n), html: `<span class="quiz-choice-text">${arNum(n)}</span>` }))
@@ -119,6 +125,8 @@ function quizTens() {
     return {
       text: `فين ${word}؟`,
       answer: String(n),
+      itemKey: `tens:${n}`,
+      itemLabel: `${arNum(n)} — ${word}`,
       say: `فِين ${word}؟`,
       prompt: '<div class="quiz-big">🔊</div>',
       choices: shuffle([n, ...distract]).map((v) => ({ id: String(v), html: `<span class="quiz-choice-text">${arNum(v)}</span>` }))
@@ -131,6 +139,8 @@ function quizTens() {
     return {
       text: `${arNum(n)} فيها كام عشرة؟`,
       answer: String(tensCount),
+      itemKey: `tens:${n}`,
+      itemLabel: `${arNum(n)} — كام عشرة`,
       say: `${arNum(n)} فِيهَا كَام عَشَرَة؟`,
       prompt: `<div class="quiz-big">${arNum(n)}</div>`,
       choices: shuffle([tensCount, ...opts]).map((v) => ({ id: String(v), html: `<span class="quiz-choice-text">${arNum(v)}</span>` }))
@@ -142,6 +152,8 @@ function quizTens() {
   return {
     text: 'كمّل العد بالعشرات',
     answer: String(next),
+    itemKey: `tens:${next}`,
+    itemLabel: `${arNum(next)} — كمّل العد`,
     say: `${TENS[idx - 1][1]}، ${TENS[idx][1]}، كَمِّل العَدّ`,
     prompt: `<div class="quiz-big"><span>${arNum(TENS[idx - 1][0])}</span><span>${arNum(next)}</span><span class="quiz-missing">؟</span></div>`,
     choices: shuffle([next, ...opts]).map((v) => ({ id: String(v), html: `<span class="quiz-choice-text">${arNum(v)}</span>` }))
@@ -160,6 +172,8 @@ function quizCompare() {
   return {
     text: wantBigger ? `فين الرقم الأكبر يا ${CHILD_NAME}؟` : `فين الرقم الأصغر يا ${CHILD_NAME}؟`,
     answer: String(answer),
+    itemKey: `compare:${answer}`,
+    itemLabel: `${arNum(answer)} — ${wantBigger ? 'الأكبر' : 'الأصغر'}`,
     say: wantBigger ? `فِين الرَّقْم الأَكْبَر يَا ${CHILD_SAY}؟` : `فِين الرَّقْم الأَصْغَر يَا ${CHILD_SAY}؟`,
     prompt: `<div class="quiz-big">${wantBigger ? 'الأكبر' : 'الأصغر'}</div>`,
     choices: shuffle(nums).map((n) => ({ id: String(n), html: `<span class="quiz-choice-text">${arNum(n)}</span>` }))
@@ -173,9 +187,12 @@ function quizOrder() {
     const n = 1 + Math.floor(Math.random() * 15);
     if (!nums.includes(n)) nums.push(n);
   }
+  const ascending = nums.slice().sort((a, b) => a - b);
   return {
     text: `دوس على الأرقام من الأصغر للأكبر يا ${CHILD_NAME}`,
-    sequence: nums.slice().sort((a, b) => a - b).map(String),
+    sequence: ascending.map(String),
+    itemKey: `order:${ascending.join('-')}`,
+    itemLabel: `ترتيب: ${ascending.map((v) => arNum(v)).join('، ')}`,
     say: 'دُوس عَلَى الأَرْقَام مِن الأَصْغَر لِلأَكْبَر',
     prompt: '<div class="quiz-big">١ ٢ ٣</div>',
     choices: shuffle(nums).map((n) => ({ id: String(n), html: `<span class="quiz-choice-text">${arNum(n)}</span>` }))
@@ -195,6 +212,8 @@ function quizEnWord() {
       say: target.say,
       prompt: `<div class="quiz-big">${target.emoji}</div>`,
       listen: target.say,
+      itemKey: `enWords:${target.id}`,
+      itemLabel: target.word,
       choices: shuffle([target, ...distract]).map((w) => ({ id: w.id, html: `<span class="joined-word" dir="ltr">${w.word}</span>` }))
     };
   }
@@ -206,6 +225,8 @@ function quizEnWord() {
       answer: target.id,
       say: target.say,
       prompt: `<div class="quiz-big joined-word" dir="ltr">${target.word}</div>`,
+      itemKey: `enWords:${target.id}`,
+      itemLabel: target.word,
       choices: shuffle([target, ...distract]).map((w) => ({ id: w.id, html: `<span class="quiz-choice-emoji">${w.emoji}</span>` }))
     };
   }
@@ -215,6 +236,8 @@ function quizEnWord() {
   return {
     text: `الكلمة ${target.word} تبدأ بأنهي حرف؟`,
     answer: first,
+    itemKey: `enWords:${target.id}`,
+    itemLabel: target.word,
     say: target.say,
     prompt: `<div class="quiz-big"><span class="quiz-choice-emoji">${target.emoji}</span></div>`,
     choices: shuffle([first, ...opts]).map((ch) => ({ id: ch, html: `<span class="letter-tile-text">${ch}</span>` }))
@@ -234,6 +257,8 @@ function quizArWord() {
       say: target.say,
       prompt: `<div class="quiz-big">${target.emoji}</div>`,
       listen: target.say,
+      itemKey: `arWords:${target.id}`,
+      itemLabel: target.display,
       choices: shuffle([target, ...distract]).map((w) => ({ id: w.id, html: `<span class="joined-word">${w.display}</span>` }))
     };
   }
@@ -245,6 +270,8 @@ function quizArWord() {
       answer: target.id,
       say: target.say,
       prompt: `<div class="quiz-big joined-word">${target.display}</div>`,
+      itemKey: `arWords:${target.id}`,
+      itemLabel: target.display,
       choices: shuffle([target, ...distract]).map((w) => ({ id: w.id, html: `<span class="quiz-choice-emoji">${w.emoji}</span>` }))
     };
   }
@@ -255,6 +282,8 @@ function quizArWord() {
   return {
     text: `الكلمة ${target.display} تبدأ بأنهي حرف؟`,
     answer: first + FATHA,
+    itemKey: `arWords:${target.id}`,
+    itemLabel: target.display,
     say: target.say,
     prompt: `<div class="quiz-big"><span class="quiz-choice-emoji">${target.emoji}</span></div>`,
     choices: shuffle([first, ...opts]).map((ch) => ({ id: ch + FATHA, html: `<span class="letter-tile-text">${ch + FATHA}</span>` }))
@@ -279,6 +308,8 @@ function quizArPosition() {
     return {
       text: `حرف ${letter} في كلمة ${word.display}: فين؟`,
       answer: position,
+      itemKey: `arPositions:${position}`,
+      itemLabel: `مكان الحرف — ${POS_AR[position]}`,
       say: `حَرْف ${letterSay} فِي كَلِمَة ${word.display}، فِين؟`,
       prompt: `<div class="quiz-big joined-word">${word.display}</div>`,
       choices: shuffle(['first', 'middle', 'last']).map((k) => ({ id: k, html: `<span class="quiz-choice-text">${POS_AR[k]}</span>` }))
@@ -296,14 +327,25 @@ function quizArPosition() {
   return {
     text: `فين الكلمة اللي فيها حرف ${letter} في ${POS_AR[position]} الكلمة؟`,
     answer: word.display,
+    itemKey: `arPositions:${position}`,
+    itemLabel: `مكان الحرف — ${POS_AR[position]}`,
     say: `فِين الكَلِمَة اللِّي فِيهَا حَرْف ${letterSay} فِي ${POS_AR[position]} الكَلِمَة؟`,
     prompt: `<div class="quiz-big joined-word">${letter}</div>`,
     choices: shuffle([word].concat(others)).map((w) => ({ id: w.display, html: `<span class="joined-word">${w.display}</span>` }))
   };
 }
 
-const CHILD_NAME = 'حمزة';
-const CHILD_SAY = 'حَمْزَة';
+// The active player's name, used in every question and every praise. Switching
+// player in the settings changes it.
+let CHILD_NAME = 'حمزة';
+let CHILD_SAY = 'حَمْزَة';
+
+function setChildName(name) {
+  const clean = String(name == null ? '' : name).trim();
+  CHILD_NAME = clean || 'حمزة';
+  CHILD_SAY = CHILD_NAME === 'حمزة' ? 'حَمْزَة' : CHILD_NAME;
+  PRAISES = buildPraises();
+}
 
 const DATA = {
   colors: {
@@ -465,18 +507,23 @@ const DATA = {
 DATA.spellingEn = { title: 'Spelling 🔡', items: DATA.phonics.items };
 DATA.spellingAr = { title: 'إملاء ✍️', items: DATA.arabicWords.items };
 
-const PRAISES = [
-  { text: `برافو يا ${CHILD_NAME}! ⭐`, say: 'بْرَافُو يَا حَمْزَة' },
-  { text: 'شاطر يا بطل! 🎉', say: 'شَاطِر يَا بَطَل' },
-  { text: `ممتاز يا ${CHILD_NAME}! 🌟`, say: 'مُمْتَاز يَا حَمْزَة' },
-  { text: 'هايل يا حبيبي! 👏', say: 'هَايِل يَا حَبِيبِي' }
-];
+function buildPraises() {
+  return [
+    { text: `برافو يا ${CHILD_NAME}! ⭐`, say: `بْرَافُو يَا ${CHILD_SAY}` },
+    { text: 'شاطر يا بطل! 🎉', say: 'شَاطِر يَا بَطَل' },
+    { text: `ممتاز يا ${CHILD_NAME}! 🌟`, say: `مُمْتَاز يَا ${CHILD_SAY}` },
+    { text: 'هايل يا حبيبي! 👏', say: 'هَايِل يَا حَبِيبِي' }
+  ];
+}
 
-let stars = Number(localStorage.getItem('hamza_stars') || 0);
+let PRAISES = buildPraises();
+
+let stars = GameProgress.stars();
 let soundEnabled = true;
 let currentCategory = null;
 let currentTarget = null;
 let lastTargetId = null;
+let lastQuizKey = null;
 let roundNumber = 0;
 let advanceToken = 0;
 let orderState = { picked: [], answer: null, category: null };
@@ -499,6 +546,19 @@ const choicesGridEl = document.getElementById('choicesGrid');
 const confettiLayerEl = document.getElementById('confettiLayer');
 const installBtn = document.getElementById('installBtn');
 const blendStripEl = document.getElementById('blendStrip');
+const settingsBtn = document.getElementById('settingsBtn');
+const welcomeTitleEl = document.getElementById('welcomeTitle');
+const settingsScreen = document.getElementById('settingsScreen');
+const progressScreen = document.getElementById('progressScreen');
+const playerListEl = document.getElementById('playerList');
+const addPlayerForm = document.getElementById('addPlayerForm');
+const newPlayerNameEl = document.getElementById('newPlayerName');
+const addPlayerErrorEl = document.getElementById('addPlayerError');
+const openProgressBtn = document.getElementById('openProgressBtn');
+const progressNameInlineEl = document.getElementById('progressNameInline');
+const progressTitleEl = document.getElementById('progressTitle');
+const progressSummaryEl = document.getElementById('progressSummary');
+const progressListEl = document.getElementById('progressList');
 
 function toArabicDigits(num) {
   return String(num).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
@@ -808,9 +868,40 @@ function renderChoiceContent(category, item) {
 
 // A quiz round: one question, a prompt and choice cards. Each card is a
 // different exercise on its category, picked at random every round.
+// The item a round is about, in the shape the progress record stores: a stable
+// key, a label for the progress screen, and the game it belongs to.
+function quizProgressItem(quizRound, category, answerId) {
+  const id = answerId == null ? quizRound.answer : answerId;
+  return {
+    id,
+    key: quizRound.itemKey || `${category}:${id}`,
+    label: quizRound.itemLabel || String(id),
+    category
+  };
+}
+
+// How an item is named on the progress screen.
+function itemLabelFor(category, item) {
+  if (category === 'letters') return `${item.display} (${item.name})`;
+  if (category === 'numbers') return item.display;
+  if (category === 'colors' || category === 'animals') return item.name;
+  if (category === 'phonics' || category === 'spellingEn') return item.word;
+  if (category === 'arabicWords' || category === 'spellingAr') return item.display;
+  return item.name || item.word || item.display || item.id;
+}
+
 function runQuizRound(category) {
   const quiz = QUIZZES[category];
-  const q = quiz.make();
+  // Spaced repetition: when he has been getting something in this card wrong,
+  // keep drawing rounds until that same item comes up again. A draw is cheap,
+  // and after MAX_DRAWS we simply take whatever came up.
+  const due = GameProgress.dueKey(category, lastQuizKey);
+  const MAX_DRAWS = 80;
+  let q = quiz.make();
+  for (let draw = 0; due && draw < MAX_DRAWS && q.itemKey !== due; draw++) {
+    q = quiz.make();
+  }
+  lastQuizKey = q.itemKey || null;
 
   categoryBadgeEl.textContent = quiz.title;
   roundProgressEl.textContent = `سؤال ${toArabicDigits(roundNumber)}`;
@@ -834,7 +925,7 @@ function runQuizRound(category) {
   choicesGridEl.classList.toggle('letter-bank', q.choices.every((c) => /letter-tile-text/.test(c.html)));
 
   if (q.sequence) {
-    orderState = { picked: [], answer: q.sequence, category };
+    orderState = { picked: [], answer: q.sequence, category, progress: quizProgressItem(q, category, q.sequence[q.sequence.length - 1]) };
     const slots = document.createElement('div');
     slots.className = 'spell-slots';
     slots.id = 'orderSlots';
@@ -860,7 +951,7 @@ function runQuizRound(category) {
     choicesGridEl.appendChild(btn);
   });
 
-  currentTarget = { id: q.sequence ? q.sequence[q.sequence.length - 1] : q.answer };
+  currentTarget = quizProgressItem(q, category, q.sequence ? q.sequence[q.sequence.length - 1] : q.answer);
 
   if (q.speakSound) speakQuizSound(q.say, category);
   else speakForCategory(q.say, category);
@@ -891,6 +982,7 @@ function tapOrder(choice) {
 
   if (choice.id !== expected) {
     playTryAgainSound();
+    if (orderState.progress) GameProgress.record(orderState.progress, false);
     if (slots) slots.classList.add('wrong');
     feedbackBannerEl.textContent = `حاول تاني يا ${CHILD_NAME}! 💪`;
     feedbackBannerEl.className = 'feedback-banner feedback-try';
@@ -929,9 +1021,18 @@ function nextQuestion() {
 
   const catData = DATA[currentCategory];
   const pool = catData.items.filter((i) => i.id !== lastTargetId);
-  const target = pool[Math.floor(Math.random() * pool.length)];
+  // Spaced repetition: an item he keeps getting wrong comes up far more often
+  // than one he has answered right several times in a row.
+  const target = GameProgress.pickWeighted(pool, (item) => `${currentCategory}:${item.id}`)
+    || catData.items[0];
   lastTargetId = target.id;
-  currentTarget = target;
+  // The round keeps the item itself (the word, the colour, the drawing) and
+  // adds the fields the progress record needs.
+  currentTarget = Object.assign({}, target, {
+    key: `${currentCategory}:${target.id}`,
+    label: itemLabelFor(currentCategory, target),
+    category: currentCategory
+  });
 
   const distractorPool = currentCategory === 'phonics'
     ? catData.items.filter((i) => i.family === target.family && i.id !== target.id)
@@ -1253,7 +1354,8 @@ function handleChoice(btn, item) {
   if (item.id === currentTarget.id) {
     locked = true;
     if (btn) btn.classList.add('correct');
-    stars++;
+    GameProgress.record(currentTarget, true);
+    stars = GameProgress.addStar();
     updateStarsUI();
     playSuccessSound();
     launchConfetti();
@@ -1289,6 +1391,7 @@ function handleChoice(btn, item) {
     void btn.offsetWidth;
     btn.classList.add('wrong');
     playTryAgainSound();
+    GameProgress.record(currentTarget, false);
 
     if (isWordGame(currentCategory) || isSpelling(currentCategory)) {
       setTimeout(() => replaySounds(item, currentCategory), 700);
@@ -1306,17 +1409,25 @@ function startCategory(category) {
   roundNumber = 0;
   advanceToken++;
   lastTargetId = null;
-  homeScreen.classList.add('hidden');
-  gameScreen.classList.remove('hidden');
-  homeBtn.classList.remove('hidden');
+  lastQuizKey = null;
+  showScreen('game');
   nextQuestion();
 }
 
 function goHome() {
-  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-  gameScreen.classList.add('hidden');
-  homeScreen.classList.remove('hidden');
-  homeBtn.classList.add('hidden');
+  advanceToken++;
+  showScreen('home');
+}
+
+// One screen at a time: home, the game, the settings, and one player's progress.
+function showScreen(name) {
+  const screens = { home: homeScreen, game: gameScreen, settings: settingsScreen, progress: progressScreen };
+  Object.keys(screens).forEach((key) => {
+    if (screens[key]) screens[key].classList.toggle('hidden', key !== name);
+  });
+  homeBtn.classList.toggle('hidden', name === 'home');
+  if (settingsBtn) settingsBtn.classList.toggle('hidden', name !== 'home');
+  if (name !== 'game' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
 }
 
 document.querySelectorAll('.cat-card').forEach((btn) => {
@@ -1378,4 +1489,180 @@ if ('speechSynthesis' in window) {
   refresh();
 }
 
-updateStarsUI();
+// ---------------------------------------------------------------------------
+// Settings: the players, and the screen that shows what one of them gets wrong
+// ---------------------------------------------------------------------------
+
+function categoryTitle(category) {
+  if (QUIZZES[category]) return QUIZZES[category].title;
+  if (DATA[category]) return DATA[category].title;
+  return category;
+}
+
+function playerRow(player, isActive, canDelete) {
+  const li = document.createElement('li');
+  li.className = 'player-row' + (isActive ? ' player-row-active' : '');
+
+  const pick = document.createElement('button');
+  pick.type = 'button';
+  pick.className = 'player-pick';
+  pick.innerHTML = `<span class="player-name">${player.name}</span>`
+    + `<span class="player-stars"><span aria-hidden="true">⭐</span> ${toArabicDigits(GameProgress.stars(player.id))}</span>`
+    + (isActive ? '<span class="player-badge">بيلعب دلوقتي</span>' : '');
+  pick.addEventListener('click', () => {
+    if (isActive) return;
+    applyPlayer(player.id);
+    goHome();
+  });
+
+  const progress = document.createElement('button');
+  progress.type = 'button';
+  progress.className = 'icon-btn small';
+  progress.setAttribute('aria-label', `تقدم ${player.name}`);
+  progress.innerHTML = '<span aria-hidden="true">📊</span>';
+  progress.addEventListener('click', () => openProgress(player.id));
+
+  li.appendChild(pick);
+  li.appendChild(progress);
+
+  if (canDelete) {
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'icon-btn small danger';
+    remove.setAttribute('aria-label', `امسح ${player.name}`);
+    remove.innerHTML = '<span aria-hidden="true">✕</span>';
+    remove.addEventListener('click', () => {
+      if (!window.confirm(`نمسح ${player.name} وكل تقدمه؟`)) return;
+      const wasActive = GameProgress.activePlayerId() === player.id;
+      GameProgress.deletePlayer(player.id);
+      if (wasActive) applyPlayer(GameProgress.activePlayerId());
+      renderPlayerList();
+    });
+    li.appendChild(remove);
+  }
+
+  return li;
+}
+
+function renderPlayerList() {
+  if (!playerListEl) return;
+  const data = GameProgress.loadPlayers();
+  playerListEl.innerHTML = '';
+  data.list.forEach((player) => {
+    playerListEl.appendChild(playerRow(player, player.id === data.active, data.list.length > 1 && player.id !== 'p1'));
+  });
+  if (progressNameInlineEl) progressNameInlineEl.textContent = GameProgress.activePlayer().name;
+}
+
+// The progress screen: what this player gets wrong most, worst first.
+function renderProgress(playerId) {
+  const data = GameProgress.loadPlayers();
+  const player = data.list.find((p) => p.id === playerId) || GameProgress.activePlayer();
+  const stats = GameProgress.summary(player.id);
+  progressTitleEl.textContent = `تقدم ${player.name} 📊`;
+
+  if (!stats.answered) {
+    progressSummaryEl.textContent = 'لسه مفيش إجابات متسجلة. العب شوية وبعدين شوف هنا.';
+  } else {
+    progressSummaryEl.textContent = `${toArabicDigits(stats.answered)} إجابة: ${toArabicDigits(stats.right)} صح و${toArabicDigits(stats.wrong)} غلط — دقة ${toArabicDigits(stats.accuracy)}٪`;
+  }
+
+  progressListEl.innerHTML = '';
+  const weak = GameProgress.weakItems(player.id, 24);
+
+  if (!weak.length) {
+    if (stats.answered) {
+      const empty = document.createElement('p');
+      empty.className = 'progress-empty';
+      empty.textContent = 'تمام! مفيش حاجة بيتلخبط فيها دلوقتي 🌟';
+      progressListEl.appendChild(empty);
+    }
+    return;
+  }
+
+  // Grouped by game, so "الأحمر" sits under الألوان and "ب" under الحروف.
+  const groups = new Map();
+  weak.forEach((rec) => {
+    const key = rec.category || 'other';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(rec);
+  });
+
+  groups.forEach((items, category) => {
+    const section = document.createElement('div');
+    section.className = 'progress-group';
+
+    const heading = document.createElement('h3');
+    heading.className = 'panel-title';
+    heading.textContent = categoryTitle(category);
+    section.appendChild(heading);
+
+    items.forEach((rec) => {
+      const row = document.createElement('div');
+      row.className = 'weak-row';
+
+      const label = document.createElement('span');
+      label.className = 'weak-label';
+      label.textContent = rec.label;
+
+      const counts = document.createElement('span');
+      counts.className = 'weak-counts';
+      counts.innerHTML = `<span class="chip chip-wrong">غلط ${toArabicDigits(rec.wrong)}</span>`
+        + `<span class="chip chip-right">صح ${toArabicDigits(rec.right)}</span>`;
+
+      row.appendChild(label);
+      row.appendChild(counts);
+      section.appendChild(row);
+    });
+
+    progressListEl.appendChild(section);
+  });
+}
+
+function openProgress(playerId) {
+  renderProgress(playerId);
+  showScreen('progress');
+}
+
+// Switching player: his own stars, his own name, his own record.
+function applyPlayer(playerId) {
+  const player = GameProgress.setActive(playerId);
+  setChildName(player.name);
+  stars = GameProgress.stars(player.id);
+  roundNumber = 0;
+  if (welcomeTitleEl) welcomeTitleEl.textContent = `أهلاً يا ${CHILD_NAME} البطل! 👋`;
+  updateStarsUI();
+  renderPlayerList();
+}
+
+if (settingsBtn) {
+  settingsBtn.addEventListener('click', () => {
+    addPlayerErrorEl.classList.add('hidden');
+    renderPlayerList();
+    showScreen('settings');
+  });
+}
+
+if (openProgressBtn) {
+  openProgressBtn.addEventListener('click', () => openProgress(GameProgress.activePlayerId()));
+}
+
+if (addPlayerForm) {
+  addPlayerForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const typed = newPlayerNameEl.value.trim();
+    const player = GameProgress.addPlayer(typed);
+    if (!player) {
+      addPlayerErrorEl.textContent = typed ? 'الاسم ده موجود بالفعل.' : 'اكتب اسم اللاعب الأول.';
+      addPlayerErrorEl.classList.remove('hidden');
+      return;
+    }
+    addPlayerErrorEl.classList.add('hidden');
+    newPlayerNameEl.value = '';
+    applyPlayer(player.id);
+    goHome();
+  });
+}
+
+applyPlayer(GameProgress.activePlayerId());
+

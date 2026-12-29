@@ -1,7 +1,7 @@
 // The whole game lives in this list: if a file the app needs is missing here,
 // the app breaks the moment the phone is offline. Everything is precached on
 // install, then the shell is served cache-first so it opens with no network.
-const CACHE_NAME = 'hamza-game-v3';
+const CACHE_NAME = 'hamza-game-v4';
 // Cache storage is shared by every app on this domain, so cleanup below only
 // touches this game's own caches and never another app's.
 const CACHE_PREFIX = 'hamza-game-';
@@ -9,6 +9,7 @@ const SHELL = [
   './',
   './index.html',
   './styles.css',
+  './progress.js',
   './app.js',
   './manifest.json',
   './icon.svg',
@@ -72,3 +73,4 @@ self.addEventListener('fetch', (event) => {
       .then((response) => response || offlineResponse())
   );
 });
+

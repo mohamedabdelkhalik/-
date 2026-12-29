@@ -34,6 +34,9 @@
         <button type="button" id="soundBtn" class="icon-btn" aria-label="تشغيل أو إيقاف الصوت" aria-pressed="true">
           <span id="soundIcon" aria-hidden="true">🔊</span>
         </button>
+        <button type="button" id="settingsBtn" class="icon-btn" aria-label="الإعدادات واللاعبين">
+          <span aria-hidden="true">⚙️</span>
+        </button>
       </div>
     </div>
   </header>
@@ -42,7 +45,7 @@
     <!-- شاشة اختيار القسم -->
     <section id="homeScreen" class="screen">
       <div class="welcome-card">
-        <h2>أهلاً يا حمزة البطل! 👋</h2>
+        <h2 id="welcomeTitle">أهلاً يا حمزة البطل! 👋</h2>
         <p>اختار اللعبة اللي تحب تلعبها واجمع نجوم كتير ⭐</p>
         <button type="button" id="installBtn" class="install-btn hidden">
           <span aria-hidden="true">📲</span> تثبيت «لعب حمزة» على الموبايل
@@ -156,6 +159,44 @@
       </div>
     </section>
 
+    <!-- شاشة الإعدادات: اللاعبين -->
+    <section id="settingsScreen" class="screen hidden">
+      <div class="welcome-card">
+        <h2>الإعدادات ⚙️</h2>
+        <p>اختار اللاعب، أو ضيف لاعب جديد. كل لاعب له نجومه وتقدمه لوحده.</p>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title">اللاعبين</h3>
+        <ul id="playerList" class="player-list"></ul>
+
+        <form id="addPlayerForm" class="add-player">
+          <label class="add-player-label" for="newPlayerName">اسم اللاعب الجديد</label>
+          <div class="add-player-row">
+            <input id="newPlayerName" class="text-input" type="text" maxlength="20" autocomplete="off" placeholder="مثال: نورهان">
+            <button type="submit" id="addPlayerBtn" class="primary-btn">ضيف</button>
+          </div>
+          <p id="addPlayerError" class="form-error hidden"></p>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title">التقدم</h3>
+        <button type="button" id="openProgressBtn" class="primary-btn wide">
+          <span aria-hidden="true">📊</span> شوف تقدم <span id="progressNameInline">حمزة</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- شاشة التقدم: إيه اللي بيتلخبط فيه -->
+    <section id="progressScreen" class="screen hidden">
+      <div class="welcome-card">
+        <h2 id="progressTitle">تقدم حمزة 📊</h2>
+        <p id="progressSummary">لسه مفيش إجابات متسجلة.</p>
+      </div>
+      <div id="progressList" class="progress-list"></div>
+    </section>
+
     <!-- شاشة اللعب -->
     <section id="gameScreen" class="screen hidden" aria-live="polite">
       <div class="question-box">
@@ -183,6 +224,8 @@
 
   <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
 
+  <script src="./progress.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
+
